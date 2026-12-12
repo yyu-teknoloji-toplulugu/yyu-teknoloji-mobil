@@ -1,0 +1,77 @@
+PROJE ADI: Van YYÜ Teknoloji Topluluğu Mobil Uygulaması (iOS & Android)
+REPOSITORY: github.com/yyu-teknoloji-toplulugu/yyu-teknoloji-mobil
+ORGANIZASYON: Van Yüzüncü Yıl Üniversitesi (YYÜ) Teknoloji Topluluğu
+
+====================================================================
+1. PROJE TANIMI VE AMACI
+====================================================================
+Bu proje, Van Yüzüncü Yıl Üniversitesi Teknoloji Topluluğu üyelerinin ve kampüsteki öğrencilerin topluluk etkinliklerini anlık takip edebileceği, bildirim alabileceği ve etkinliklere hızlı kayıt olabileceği çapraz platform (cross-platform) mobil uygulamadır.
+
+Hedef Kitle:
+- Teknoloji Topluluğu aktif üyeleri ve komite ekipleri
+- Van YYÜ kampüsündeki teknoloji ve girişimcilik ilgilisi öğrenciler
+
+Temel Modüller ve Beklenen Özellikler:
+- Kimlik Doğrulama ve Üye Profili: Öğrencilerin kayıt olup giriş yapabileceği, katıldığı etkinlikleri ve yer aldığı komiteyi görebileceği üye profili (ve ileride etkinlik yoklamaları için QR üye kimlik kartı).
+- Etkinlik ve Duyuru Akışı: Topluluğun düzenlediği hackathon, ideathon, eğitim ve buluşmaların listelendiği dinamik ana akış ve detay sayfaları.
+- Tek Tıkla Etkinlik Başvurusu ve Takip: Uygulama içinden etkinliklere kayıt olma ve başvuru durumunu görüntüleme.
+- Anlık Bildirimler (Push Notifications): Yeni etkinlik duyuruları, başvuru sonuçları ve etkinlik hatırlatmaları için bildirim altyapısı.
+- Ortak Backend Entegrasyonu: Mobil uygulama, sıfırdan ayrı bir sunucu yerine topluluk web sitesiyle ortak hazırlanan merkezi REST API ve veritabanı altyapısına bağlanacaktır.
+
+====================================================================
+2. TEKNOLOJİ YIĞINI KARAR SÜRECİ
+====================================================================
+Bu projede kullanılacak kesin mobil geliştirme teknolojisi (örneğin Flutter veya React Native, durum yönetimi kütüphanesi, bildirim servisi vb.) henüz sabitlenmemiştir. Teknoloji seçimine proje lideri ve mobil geliştirme ekibi olarak seninle (Google Antigravity IDE) birlikte karar vereceğiz.
+
+Antigravity'den Beklenen Yaklaşım:
+- Tek kod tabanından hem iOS hem Android çıktısı verebilen, 3 kişilik öğrenci geliştirici ekibinin paralel çalışmasına uygun ve ortak REST API ile sorunsuz haberleşen en verimli mobil teknoloji yığınını gerekçeleriyle öner.
+- Teknoloji seçimi kesinleşene kadar ekran akışları, klasör mimarisi ve API tüketim katmanı planlamasına odaklan.
+
+====================================================================
+3. PROJE EKİBİ VE GÖREV DAĞILIMI
+====================================================================
+Bu projede yer alan ekip üyeleri ve kesin görev sınırları aşağıdaki gibidir:
+
+- Barış Someroğlu (Proje Lideri & Siber Güvenlik / QA Tek Yetkilisi):
+  Topluluk Başkanı ve Yazılım Geliştirme Komitesi Lideridir. Projenin genel koordinasyonundan, mimari onaylardan, GitHub görev yönetiminden ve tüm Pull Request (PR) onaylarından sorumludur. Siber Güvenlik ve Yazılım Testi (QA) alanındaki tek yetkilidir; mobil istemci güvenliğini, token saklama standartlarını, API iletişim güvenliğini ve uygulama testlerini denetler.
+
+- Esmanur Yıldız (UI / UX Tasarımcısı):
+  Mobil uygulamanın tüm ekran akışlarını (Splash, Giriş/Kayıt, Ana Akış, Etkinlik Detay, Üye Profili), alt navigasyon yapısını, kullanıcı deneyimini ve görsel bileşen kütüphanesini Figma üzerinde tasarlar.
+
+- Ömer Erdem (Mobil Uygulama Geliştiricisi - Mimari & Entegrasyon):
+  Mobil projenin temel iskeletini, sayfa yönlendirme (navigation) mimarisini, durum yönetimini (state management) ve merkezi Backend API ile haberleşen ortak HTTP istemci (API Client) katmanını kurar.
+
+- Ahmet Can Doğmaz (Mobil Uygulama Geliştiricisi - Kimlik & Profil Modülü):
+  Kullanıcı giriş/kayıt ekranlarını, oturum yönetimini, üye profil sayfasını ve dijital üye kartı arayüzlerini geliştirir.
+
+- Deniz Bilici (Mobil Uygulama Geliştiricisi - Etkinlik & Duyuru Modülü):
+  Ana akış (etkinlik ve duyuru listeleri), etkinlik detay sayfaları, etkinlik kayıt/başvuru ekranları ve bildirim arayüzlerini geliştirir.
+
+- Medine Akıncı (Backend & API Geliştiricisi):
+  Web ve Mobil platformların ortak kullandığı REST API uç noktalarını, mobil kimlik doğrulama token servislerini ve veri aktarım uçlarını sağlar.
+
+- Pulat Alemdar (Veritabanı Mimarı):
+  Uygulamanın beslendiği merkezi ilişkisel veritabanı şemasını ve mobil istemciden gelecek yoğun okuma/listeleme sorgularının performans optimizasyonunu yönetir.
+
+- Bulut Sarıtaş (DevOps, Sunucu & Deployment Sorumlusu):
+  Mobil repo CI/CD süreçlerini, otomatik kod analizi ve derleme (build) kontrollerini ve ortak Backend/Veritabanı sunucu altyapısını yönetir.
+
+====================================================================
+4. ÇALIŞMA STİLİ VE OPERASYONEL SÜREÇLER
+====================================================================
+- Geliştirme Ortamı: Tüm ekip geliştirme süreçlerini Google Antigravity IDE üzerinden yürütür.
+- Merkezi Yönetim: Tüm görevler GitHub Organization (yyu-teknoloji-toplulugu) altındaki merkezi GitHub Projects Kanban panosundan takip edilir.
+- Pano Akışı: Backlog -> Todo -> In Progress -> In Review (PR) -> Done.
+- Sözleşme Öncelikli Geliştirme (Contract-First): Mobil ekip, Backend API tamamlanmasını beklemeden belirlenen API sözleşmesindeki örnek JSON verileriyle tüm ekranları ve arayüz akışlarını geliştirir; API hazır olduğunda gerçek uç noktalara bağlar.
+- Git ve Branch Kuralları:
+  1. 'main' branch'ine doğrudan push yapılması kesinlikle yasaktır.
+  2. Her mobil geliştirici kendi modülü için 'feat/modul-adi' veya 'fix/hata-adi' formatında ayrı branch açar (Ömer, Ahmet Can ve Deniz birbirinin kodunu ezmeden izole branch'lerde çalışır).
+  3. PR açıldığında açıklama kısmına mutlaka ilgili görev numarası ('Closes #<issue_no>') eklenir.
+  4. Her PR otomatik olarak Barış Someroğlu'na (CODEOWNER) inceleme için atanır; güvenlik ve kalite onayından geçmeden 'main' branch'ine birleştirilmez.
+
+====================================================================
+5. ZORUNLU GÜVENLİK VE KOD KALİTESİ STANDARTLARI
+====================================================================
+- API adresleri, anahtarlar ve gizli yapılandırmalar kod içine gömülemez; ortam yapılandırma dosyaları (.env) üzerinden yönetilir.
+- Kullanıcı oturum token'ları (JWT vb.) cihazda düz metin (plain storage) yerine güvenli depolama alanlarında (Secure Storage / Keychain / Keystore) saklanmalıdır.
+- Kullanıcı giriş formlarında istemci tarafı doğrulama (client-side validation) eksiksiz uygulanmalı, sunucudan dönen hata mesajları kullanıcı dostu ancak sistem detaylarını gizleyecek şekilde gösterilmelidir.

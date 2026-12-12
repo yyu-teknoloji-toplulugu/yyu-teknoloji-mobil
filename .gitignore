@@ -2,16 +2,49 @@
 .env
 .env.*
 !.env.example
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+key.properties
+GoogleService-Info.plist
+google-services.json
 
-# Bağımlılıklar ve derleme çıktıları
+# Paket yöneticileri ve bağımlılıklar
 node_modules/
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Derleme ve platform çıktıları
+build/
+dist/
+.next/
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/ephemeral/
+macos/Flutter/ephemeral/
+.gradle/
+android/app/debug/
+android/app/profile/
+android/app/release/
+*.apk
+*.aab
+*.ipa
+
+# Python / yardımcı araçlar
 __pycache__/
 *.pyc
 .venv/
-dist/
-build/
-.next/
 
 # İşletim sistemi ve IDE dosyaları
 .DS_Store
 Thumbs.db
+.idea/
+.vscode/
+*.iml
+*.log

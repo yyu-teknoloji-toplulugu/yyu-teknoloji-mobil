@@ -1,17 +1,25 @@
-# Proje Geliştirme ve Güvenlik Standartları
+# YYÜ Teknoloji Mobil — Geliştirme, Mimari ve Güvenlik Kuralları
 
-## 1. Mimari ve Kod Standartları
-- Tüm klasör ve dosya isimleri küçük harf ve tireli (`kebab-case`) veya proje framework standardına uygun olmalıdır.
-- Veritabanı tablo ve sütun isimlerinde `snake_case`, JavaScript/TypeScript değişkenlerinde `camelCase`, Python tarafında `snake_case` kullanılmalıdır.
-- Her fonksiyon tek bir sorumluluğa sahip olmalı, tekrar eden kod blokları ortak `utils/` veya `services/` katmanına taşınmalıdır.
+Bu dosya, Google Antigravity IDE ve tüm geliştirici ekip tarafından `yyu-teknoloji-mobil` reposunda uyulması zorunlu standartları tanımlar.
+
+## 1. Mobil Mimari ve Kod Standartları
+- **Modüler Klasör Yapısı:** Kod tabanı sorumluluklara göre ayrılmalıdır (`core/`, `services/`, `features/auth/`, `features/profile/`, `features/events/`, `shared/` veya framework standardına uygun modüler katmanlar).
+- **İsimlendirme Kuralları:**
+  - Klasör ve dosya isimleri küçük harf ve tireli (`kebab-case`) veya kullanılan mobil framework'ün (ör. Flutter `snake_case`, React Native `camelCase`/`PascalCase`) resmi standardına uygun olmalıdır.
+  - Değişken ve fonksiyon isimleri `camelCase`, sınıf/bileşen isimleri `PascalCase` olmalıdır.
+- **Tek Sorumluluk ve Yeniden Kullanım:** Her fonksiyon/bileşen tek bir sorumluluğa sahip olmalı; tekrar eden iş mantığı, API çağrıları ve yardımcı fonksiyonlar ortak `services/` veya `utils/` katmanına taşınmalıdır.
+- **Sözleşme Öncelikli Geliştirme (Contract-First):** Mobil modüller, ortak Backend API uç noktaları tamamlanmadan önce tanımlanan API sözleşmesindeki mock JSON verileriyle geliştirilir; gerçek API hazır olduğunda merkezi API istemci katmanı üzerinden bağlanır.
+- **Merkezi API İstemcisi (HTTP Client):** Ekranlar doğrudan ham HTTP isteği atmamalı; tüm ağ çağrıları token enjeksiyonu, zaman aşımı (timeout) ve hata yakalamayı yöneten tek bir merkezi API istemcisi üzerinden geçmelidir.
 
 ## 2. Zorunlu Güvenlik Kuralları (Siber Güvenlik & QA)
-- HİÇBİR API anahtarı, veritabanı şifresi, JWT secret veya token doğrudan kod içine (hardcoded) yazılamaz. Tümü `.env` dosyasından okunmalıdır.
-- Kullanıcıdan gelen tüm form ve API verileri sunucu tarafında (backend) doğrulanmadan (validation) işleme alınamaz.
-- Veritabanı sorgularında ham SQL birleştirme (string concatenation) yasaktır; parametreli sorgular veya ORM kullanılmalıdır.
-- Hata mesajlarında sunucu iç detayları (stack trace, veritabanı tablo adları) son kullanıcıya döndürülmemelidir.
+- **Gizli Anahtar Yönetimi:** HİÇBİR API adresi, API anahtarı, OAuth istemci sırrı, JWT secret veya token doğrudan kaynak kod içine (hardcoded) yazılamaz. Tüm ortam yapılandırmaları `.env` dosyasından yönetilir ve `.env` asla commit edilmez (örnek şablon olarak yalnızca `.env.example` tutulur).
+- **Secure Storage Token Güvenliği:** Kullanıcı oturum token'ları (JWT Access/Refresh Token vb.) cihazda düz metin depolama (`SharedPreferences`, `AsyncStorage`, `localStorage`) yerine mutlaka işletim sistemi seviyesinde şifreli güvenli depolama alanlarında (**iOS Keychain / Android Keystore — Secure Storage**) saklanmalıdır.
+- **İstemci Tarafı Doğrulama (Client-Side Validation):** Kayıt, giriş ve etkinlik başvuru formlarında tüm kullanıcı girdileri istemci tarafında format, uzunluk ve boş alan kontrollerinden geçirilmeli; sunucu tarafında da tekrar doğrulanmalıdır.
+- **Güvenli Hata Yönetimi:** Sunucudan dönen teknik hata mesajları (stack trace, iç endpoint yolları, veritabanı detayları) son kullanıcıya gösterilmemeli; kullanıcıya sade ve anlaşılır mesajlar sunulmalıdır.
+- **Yetkilendirme ve Oturum Yaşam Döngüsü:** Yetkisiz (401/403) yanıtlarında yerel oturum güvenli şekilde temizlenmeli ve kullanıcı giriş ekranına yönlendirilmelidir. Loglama sırasında token, parola veya kişisel veriler konsola yazdırılmamalıdır.
 
-## 3. Git ve Pull Request Akışı
-- Doğrudan `main` branch'ine commit atılamaz.
-- Her görev için `feat/<gorev-adi>` veya `fix/<hata-adi>` formatında yeni branch açılmalıdır.
-- PR açıklamasına mutlaka ilgili Issue numarası (`Closes #<issue_no>`) eklenmelidir.
+## 3. Git, Branch ve Pull Request Akışı
+- Doğrudan `main` branch'ine commit veya push yapılamaz.
+- Her görev için `feat/<modul-adi>` veya `fix/<hata-adi>` formatında izole bir branch açılır.
+- Açılan her Pull Request (PR) açıklamasına mutlaka ilgili Issue numarası (`Closes #<issue_no>`) eklenmelidir.
+- Her PR otomatik olarak `@barissomeroglu10` (CODEOWNER) incelemesine düşer; güvenlik, kod kalitesi ve QA onayından geçmeden `main` branch'ine merge edilmez.
