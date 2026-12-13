@@ -99,10 +99,10 @@ flowchart LR
     I6 --> I9
     I5 --> I10["#10 Deniz: Blog, Makale & Haberler"]
     I6 --> I10
-    I12["#12 Serhat Pulat: Push & Haber DB Şeması"] --> I13["#13 Medine: FCM & Admin Push API"]
-    I2 --> I14["#14 Bulut: FCM Ortamı & Test APK CI"]
-    I13 --> I11["#11 Deniz: FCM Push & Bildirim Merkezi"]
-    I14 --> I11
+    I12["#12 Serhat Pulat: Push & Haber DB Şeması"] --> I14["#14 Medine: FCM & Admin Push API"]
+    I2 --> I15["#15 Bulut: FCM Ortamı & Test APK CI"]
+    I14 --> I11["#11 Deniz: FCM Push & Bildirim Merkezi"]
+    I15 --> I11
     I5 --> I11
     I6 --> I11
     I3["#3 Barış: Security & QA PR Kapısı"] -.-> I1
