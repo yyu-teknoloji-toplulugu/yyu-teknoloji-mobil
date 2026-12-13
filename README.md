@@ -1,34 +1,51 @@
 # YYÜ Teknoloji Topluluğu Mobil Uygulaması (`yyu-teknoloji-mobil`)
 
-Van Yüzüncü Yıl Üniversitesi (YYÜ) Teknoloji Topluluğu üyelerinin ve kampüsteki öğrencilerin topluluk etkinliklerini anlık takip edebileceği, bildirim alabileceği ve etkinliklere hızlı kayıt olabileceği çapraz platform (iOS & Android) mobil uygulamasıdır.
+Van Yüzüncü Yıl Üniversitesi (YYÜ) Teknoloji Topluluğu üyelerinin ve kampüsteki öğrencilerin topluluk ekosistemine tek noktadan erişebileceği resmi **Flutter (iOS & Android)** mobil uygulamasıdır.
 
-## 1. Proje Amacı ve Temel Modüller
-- **Kimlik Doğrulama ve Üye Profili:** Öğrenci kayıt/giriş işlemleri, oturum yönetimi, katılım geçmişi ve üye komite bilgileri (ileride yoklamalar için QR üye kimlik kartı desteği).
-- **Etkinlik ve Duyuru Akışı:** Hackathon, ideathon, eğitim ve topluluk buluşmalarının listelendiği dinamik ana akış ve detay sayfaları.
-- **Tek Tıkla Etkinlik Başvurusu ve Takip:** Uygulama içinden etkinliklere kayıt olma ve başvuru durumunu görüntüleme.
-- **Anlık Bildirimler (Push Notifications):** Yeni etkinlik duyuruları, başvuru sonuçları ve hatırlatmalar.
-- **Ortak Backend Entegrasyonu:** Topluluk web platformu ile ortak merkezi REST API ve veritabanı altyapısını kullanır.
+> **Yeni başlayan ekip üyeleri için adım adım kurulum, Google Antigravity IDE, AI Pro hesap bağlantısı ve Git/PR kullanım rehberi:** [`EKIP-BASLANGIC-REHBERI.txt`](EKIP-BASLANGIC-REHBERI.txt)
+
+## 1. Proje Amacı, Teknoloji Yığını ve Modüller
+
+- **Mobil Teknoloji Yığını:** **Flutter (Dart)**, Riverpod (`flutter_riverpod`), GoRouter (`go_router`), Dio (`dio`), `flutter_secure_storage`, `flutter_dotenv`, `qr_flutter`, `flutter_markdown`, `firebase_messaging` (FCM).
+- **Ortak Backend & Tek Merkezi Admin Paneli:** Mobil uygulama, `yyu-teknoloji-web` reposundaki ortak **NestJS + Prisma + PostgreSQL** REST API'sine bağlanır ve Web Sitesi ile **tek bir merkezi Admin Paneli (`/admin`)** üzerinden beslenir. Detaylı mimari kararları için [`docs/MIMARI-VE-ADMIN-PANELI.md`](docs/MIMARI-VE-ADMIN-PANELI.md) dosyasına bakın.
+
+### Temel Uygulama Modülleri
+- **Kimlik Doğrulama ve Üye Profili:** Öğrenci kayıt/giriş işlemleri, güvenli JWT oturum yönetimi (Secure Storage), katılım geçmişi, komite bilgileri ve dijital **QR Üye Kimlik Kartı**.
+- **Ana Akış (Etkinlik & Duyuru / Haberler):** Hackathon, ideathon, eğitim ve buluşmaların dinamik listesi, duyurular ve topluluk haberleri.
+- **Tek Tıkla Etkinlik Kaydı & QR Bilet Gösterme:** Uygulama içinden etkinliklere tek tıkla kayıt olma, başvuru durumunu takip etme ve etkinlik kapısında okutulacak kriptografik **Kayıt QR Biletini** gösterme.
+- **Blog & Teknik Makaleler:** Topluluk üyelerinin yayınladığı teknik makaleler, blog yazıları ve haberler (kategori/etiket filtreleme, arama, okuma ekranı).
+- **Anlık Bildirimler (Push Notifications):** Yeni etkinlikler, haberler, başvuru sonuçları ve etkinlik hatırlatmaları için FCM push bildirimleri + uygulama içi Bildirim Merkezi.
 
 ## 2. Proje Ekibi ve Görev Dağılımı
-| Rol | İsim | Sorumluluk Alanı |
-| --- | --- | --- |
-| Proje Lideri & Siber Güvenlik / QA Tek Yetkilisi | Barış Someroğlu (`@barissomeroglu10`) | Genel koordinasyon, mimari onaylar, GitHub yönetimi, PR/Güvenlik/QA onayları |
-| UI / UX Tasarımcısı | Esmanur Yıldız | Ekran akışları, alt navigasyon yapısı ve Figma bileşen kütüphanesi |
-| Mobil Geliştirici (Mimari & Entegrasyon) | Ömer Erdem (`@omERdem555`) | Proje iskeleti, navigasyon, state management ve merkezi HTTP Client katmanı |
-| Mobil Geliştirici (Kimlik & Profil) | Ahmet Can Doğmaz | Giriş/kayıt ekranları, oturum yönetimi, üye profili ve dijital üye kartı |
-| Mobil Geliştirici (Etkinlik & Duyuru) | Deniz Bilici (`@bilicid533-hash`) | Ana akış, etkinlik detay/başvuru ekranları ve bildirim arayüzleri |
-| Backend & API Geliştiricisi | Medine Akıncı (`@medineakinci1212-tech`) | Ortak REST API uç noktaları ve kimlik doğrulama token servisleri |
-| Veritabanı Mimarı | Pulat Alemdar | Merkezi ilişkisel veritabanı şeması ve sorgu optimizasyonu |
-| DevOps, Sunucu & Deployment | Bulut Sarıtaş (`@bulutsrttt`) | Mobil CI/CD süreçleri, otomatik analiz/build ve ortak sunucu altyapısı |
+
+| Rol | İsim | GitHub | Sorumluluk Alanı |
+| --- | --- | --- | --- |
+| Proje Lideri & Siber Güvenlik / QA Tek Yetkilisi | Barış Someroğlu | `@barissomeroglu10` | Genel koordinasyon, mimari onaylar, GitHub yönetimi, PR/Güvenlik/QA onayları |
+| UI / UX Tasarımcısı | Esmanur Yıldız | `@yilizesmanur2321-cmd` | Tasarım sistemi, alt navigasyon, tüm ekran akışları ve Figma prototipleri |
+| Mobil Geliştirici (Mimari & Entegrasyon) | Ömer Erdem | `@omERdem555` | Flutter proje iskeleti, GoRouter, Riverpod, Dio API Client, DTO & Secure Storage |
+| Mobil Geliştirici (Kimlik & Profil) | Ahmet Can Doğmaz | `@AHMETCANDGMZ` | Splash, giriş/kayıt ekranları, form doğrulama, üye profili ve dijital QR kart |
+| Mobil Geliştirici (Etkinlik, Blog & Bildirim) | Deniz Bilici | `@bilicid533-hash` | Ana akış, etkinlik kayıt/QR bilet ekranı, blog/makale/haberler, FCM bildirim merkezi |
+| Ortak Backend & API Geliştiricisi | Medine Akıncı | `@medineakinci1212-tech` | Ortak NestJS REST API, JWT/RBAC, QR bilet/check-in ve FCM bildirim uç noktaları |
+| Veritabanı Mimarı | Serhat Pulat | `@srhatplt0` | Ortak PostgreSQL + Prisma şeması (`device_tokens`, `notifications`, QR/Blog tabloları) |
+| DevOps, Sunucu & Deployment | Bulut Sarıtaş | `@bulutsrttt` | Flutter CI/CD (GitHub Actions), `.env.example`, FCM ortamı ve test APK dağıtımı |
 
 ## 3. Çalışma Akışı ve Git Kuralları
-- **Merkezi Pano:** Tüm görevler **YYÜ Teknoloji Topluluğu Yazılım Komitesi - Master Board** üzerinden takip edilir (`Backlog -> Todo -> In Progress -> In Review (PR) -> Done`).
-- **Contract-First Geliştirme:** Mobil ekip, API sözleşmesindeki örnek JSON verileriyle paralel geliştirme yapar; backend uç noktaları hazır olduğunda gerçek servislere bağlanır.
-- **Branch Stratejisi:** `main` branch'ine doğrudan push yapılmaz. Her geliştirme `feat/<modul-adi>` veya `fix/<hata-adi>` branch'inde yapılır.
+
+- **Merkezi Pano:** Tüm görevler **YYÜ Teknoloji Topluluğu Yazılım Komitesi - Master Board** üzerinden takip edilir (`Backlog -> Todo -> Üzerinde çalışılanlar -> In Review (PR) -> Done`).
+- **Contract-First Geliştirme:** Mobil geliştiriciler Backend uç noktaları tamamlanmadan önce `.env` içindeki `ENABLE_MOCK_API=true` bayrağı ve örnek JSON verileriyle paralel geliştirme yapar.
+- **Branch Stratejisi:** `main` branch'ine doğrudan push yapmak yasaktır. Her görev için `feat/<modul-adi>` veya `fix/<hata-adi>` branch'i açılır.
 - **Pull Request & Onay:** Her PR açıklamasında ilgili görev `Closes #<issue_no>` ile bağlanır ve `.github/CODEOWNERS` gereği `@barissomeroglu10` onayından geçer.
 
-## 4. Güvenlik Standartları
-- Ortam değişkenleri ve API anahtarları yalnızca `.env` dosyasında tutulur (kod içine gömülemez).
-- Oturum token'ları (JWT) yalnızca şifreli güvenli depolamada (**Secure Storage / Keychain / Keystore**) saklanır.
-- Form doğrulama (validation) eksiksiz uygulanır ve teknik hata detayları son kullanıcıya sızdırılmaz.
-- Detaylı kurallar için [.antigravityrules](.antigravityrules) ve [yyu-teknoloji-mobil.txt](yyu-teknoloji-mobil.txt) dosyalarına bakınız.
+## 4. Hızlı Başlangıç
+
+```bash
+# 1. Ortam dosyasını kopyalayın (.env kesinlikle commit edilmez)
+cp .env.example .env
+
+# 2. Bağımlılıkları yükleyin ve analiz çalıştırın
+flutter pub get
+flutter analyze
+flutter test
+```
+
+Detaylı güvenlik ve kodlama kuralları için [`.antigravityrules`](.antigravityrules), başlangıç rehberi için [`EKIP-BASLANGIC-REHBERI.txt`](EKIP-BASLANGIC-REHBERI.txt) ve proje tanımı için [`yyu-teknoloji-mobil.txt`](yyu-teknoloji-mobil.txt) dosyalarını inceleyin.
