@@ -5,73 +5,78 @@ ORGANIZASYON: Van Yüzüncü Yıl Üniversitesi (YYÜ) Teknoloji Topluluğu
 ====================================================================
 1. PROJE TANIMI VE AMACI
 ====================================================================
-Bu proje, Van Yüzüncü Yıl Üniversitesi Teknoloji Topluluğu üyelerinin ve kampüsteki öğrencilerin topluluk etkinliklerini anlık takip edebileceği, bildirim alabileceği ve etkinliklere hızlı kayıt olabileceği çapraz platform (cross-platform) mobil uygulamadır.
+Bu proje, Van Yüzüncü Yıl Üniversitesi Teknoloji Topluluğu üyelerinin ve kampüsteki öğrencilerin topluluk etkinliklerini anlık takip edebileceği, blog/makale/haberleri okuyabileceği, bildirim alabileceği, etkinliklere kayıt olup kayıt QR biletini gösterebileceği çapraz platform (cross-platform) Flutter mobil uygulamasıdır.
 
 Hedef Kitle:
 - Teknoloji Topluluğu aktif üyeleri ve komite ekipleri
 - Van YYÜ kampüsündeki teknoloji ve girişimcilik ilgilisi öğrenciler
 
 Temel Modüller ve Beklenen Özellikler:
-- Kimlik Doğrulama ve Üye Profili: Öğrencilerin kayıt olup giriş yapabileceği, katıldığı etkinlikleri ve yer aldığı komiteyi görebileceği üye profili (ve ileride etkinlik yoklamaları için QR üye kimlik kartı).
-- Etkinlik ve Duyuru Akışı: Topluluğun düzenlediği hackathon, ideathon, eğitim ve buluşmaların listelendiği dinamik ana akış ve detay sayfaları.
-- Tek Tıkla Etkinlik Başvurusu ve Takip: Uygulama içinden etkinliklere kayıt olma ve başvuru durumunu görüntüleme.
-- Anlık Bildirimler (Push Notifications): Yeni etkinlik duyuruları, başvuru sonuçları ve etkinlik hatırlatmaları için bildirim altyapısı.
-- Ortak Backend Entegrasyonu: Mobil uygulama, sıfırdan ayrı bir sunucu yerine topluluk web sitesiyle ortak hazırlanan merkezi REST API ve veritabanı altyapısına bağlanacaktır.
+- Kimlik Doğrulama ve Üye Profili: Öğrencilerin kayıt olup giriş yapabileceği, katıldığı etkinlikleri ve yer aldığı komiteyi görebileceği üye profili (ve dijital QR üye kimlik kartı).
+- Etkinlik, Duyuru ve Haber Akışı: Topluluğun düzenlediği hackathon, ideathon, eğitim, buluşma ve haberlerin listelendiği dinamik ana akış ve detay sayfaları.
+- Tek Tıkla Etkinlik Kaydı ve Kayıt QR Gösterme: Uygulama içinden etkinliklere kayıt olma, başvuru durumunu takip etme ve etkinlik girişinde görevlilere okutulacak kriptografik QR bileti görüntüleme.
+- Blog ve Teknik Makaleler: Topluluk yazarlarının paylaştığı blog yazıları ve teknik makaleleri kategori/etiket filtreleme ile mobil üzerinden okuma.
+- Anlık Bildirimler (Push Notifications): Yeni etkinlik duyuruları, haberler, başvuru sonuçları ve etkinlik hatırlatmaları için FCM bildirim altyapısı ve uygulama içi Bildirim Merkezi.
+- Ortak Backend ve Tek Merkezi Admin Paneli: Mobil uygulama, sıfırdan ayrı bir sunucu veya ayrı bir admin paneli yerine `yyu-teknoloji-web` ile ortak hazırlanan merkezi NestJS + PostgreSQL REST API'sine ve tek bir merkezi `/admin` paneline bağlanır.
 
 ====================================================================
-2. TEKNOLOJİ YIĞINI KARAR SÜRECİ
+2. KESİNLEŞEN TEKNOLOJİ YIĞINI (FLUTTER)
 ====================================================================
-Bu projede kullanılacak kesin mobil geliştirme teknolojisi (örneğin Flutter veya React Native, durum yönetimi kütüphanesi, bildirim servisi vb.) henüz sabitlenmemiştir. Teknoloji seçimine proje lideri ve mobil geliştirme ekibi olarak seninle (Google Antigravity IDE) birlikte karar vereceğiz.
-
-Antigravity'den Beklenen Yaklaşım:
-- Tek kod tabanından hem iOS hem Android çıktısı verebilen, 3 kişilik öğrenci geliştirici ekibinin paralel çalışmasına uygun ve ortak REST API ile sorunsuz haberleşen en verimli mobil teknoloji yığınını gerekçeleriyle öner.
-- Teknoloji seçimi kesinleşene kadar ekran akışları, klasör mimarisi ve API tüketim katmanı planlamasına odaklan.
+Projede mobil geliştirme teknolojisi olarak **Flutter (Dart)** kesinleştirilmiştir:
+- Framework & Dil: Flutter / Dart (iOS & Android tek kod tabanı)
+- State Management: Riverpod (flutter_riverpod)
+- Navigasyon (Routing): GoRouter (go_router)
+- Ağ Katmanı (HTTP Client): Dio (dio) + merkezi interceptor
+- Güvenli Depolama: flutter_secure_storage (iOS Keychain / Android Keystore)
+- QR & İçerik: qr_flutter (QR bilet/kart), flutter_markdown (Blog/Makale)
+- Bildirimler: firebase_core + firebase_messaging (FCM) + flutter_local_notifications
+- Ortam Değişkenleri: flutter_dotenv (.env / .env.example)
 
 ====================================================================
 3. PROJE EKİBİ VE GÖREV DAĞILIMI
 ====================================================================
 Bu projede yer alan ekip üyeleri ve kesin görev sınırları aşağıdaki gibidir:
 
-- Barış Someroğlu (Proje Lideri & Siber Güvenlik / QA Tek Yetkilisi):
+- Barış Someroğlu (@barissomeroglu10) (Proje Lideri & Siber Güvenlik / QA Tek Yetkilisi):
   Topluluk Başkanı ve Yazılım Geliştirme Komitesi Lideridir. Projenin genel koordinasyonundan, mimari onaylardan, GitHub görev yönetiminden ve tüm Pull Request (PR) onaylarından sorumludur. Siber Güvenlik ve Yazılım Testi (QA) alanındaki tek yetkilidir; mobil istemci güvenliğini, token saklama standartlarını, API iletişim güvenliğini ve uygulama testlerini denetler.
 
-- Esmanur Yıldız (UI / UX Tasarımcısı):
-  Mobil uygulamanın tüm ekran akışlarını (Splash, Giriş/Kayıt, Ana Akış, Etkinlik Detay, Üye Profili), alt navigasyon yapısını, kullanıcı deneyimini ve görsel bileşen kütüphanesini Figma üzerinde tasarlar.
+- Esmanur Yıldız (@yilizesmanur2321-cmd) (UI / UX Tasarımcısı):
+  Mobil uygulamanın tüm ekran akışlarını (Splash, Giriş/Kayıt, Ana Akış, Etkinlik Detay & QR Bilet, Blog/Makale/Haberler, Bildirim Merkezi, Üye Profili), alt navigasyon yapısını, kullanıcı deneyimini ve görsel bileşen kütüphanesini Figma üzerinde tasarlar.
 
-- Ömer Erdem (Mobil Uygulama Geliştiricisi - Mimari & Entegrasyon):
-  Mobil projenin temel iskeletini, sayfa yönlendirme (navigation) mimarisini, durum yönetimini (state management) ve merkezi Backend API ile haberleşen ortak HTTP istemci (API Client) katmanını kurar.
+- Ömer Erdem (@omERdem555) (Mobil Uygulama Geliştiricisi - Mimari & Entegrasyon):
+  Flutter projesinin Feature-First iskeletini, GoRouter navigasyon mimarisini, Riverpod durum yönetimini, SecureStorageService katmanını, ortak DTO modellerini ve merkezi Backend API ile haberleşen Dio HTTP istemci katmanını kurar.
 
-- Ahmet Can Doğmaz (Mobil Uygulama Geliştiricisi - Kimlik & Profil Modülü):
-  Kullanıcı giriş/kayıt ekranlarını, oturum yönetimini, üye profil sayfasını ve dijital üye kartı arayüzlerini geliştirir.
+- Ahmet Can Doğmaz (@AHMETCANDGMZ) (Mobil Uygulama Geliştiricisi - Kimlik & Profil Modülü):
+  Splash, kullanıcı giriş/kayıt ekranlarını, istemci tarafı form doğrulamalarını, oturum yönlendirmesini, üye profil sayfasını ve dijital QR üye kimlik kartı arayüzlerini geliştirir.
 
-- Deniz Bilici (Mobil Uygulama Geliştiricisi - Etkinlik & Duyuru Modülü):
-  Ana akış (etkinlik ve duyuru listeleri), etkinlik detay sayfaları, etkinlik kayıt/başvuru ekranları ve bildirim arayüzlerini geliştirir.
+- Deniz Bilici (@bilicid533-hash) (Mobil Uygulama Geliştiricisi - Etkinlik, Blog/Haber & Bildirim Modülü):
+  Ana akış (etkinlik ve haber/duyuru listeleri), etkinlik detay ve kayıt QR bilet ekranlarını, blog/teknik makale okuma modülünü, FCM push bildirim entegrasyonunu ve Bildirim Merkezi arayüzlerini geliştirir.
 
-- Medine Akıncı (Backend & API Geliştiricisi):
-  Web ve Mobil platformların ortak kullandığı REST API uç noktalarını, mobil kimlik doğrulama token servislerini ve veri aktarım uçlarını sağlar.
+- Medine Akıncı (@medineakinci1212-tech) (Backend & API Geliştiricisi):
+  Web ve Mobil platformların ortak kullandığı NestJS REST API uç noktalarını, mobil kimlik doğrulama token servislerini, QR bilet/check-in uçlarını ve FCM bildirim / Tek Admin Paneli kampanya uçlarını sağlar.
 
-- Pulat Alemdar (Veritabanı Mimarı):
-  Uygulamanın beslendiği merkezi ilişkisel veritabanı şemasını ve mobil istemciden gelecek yoğun okuma/listeleme sorgularının performans optimizasyonunu yönetir.
+- Serhat Pulat (@srhatplt0) (Veritabanı Mimarı):
+  Uygulamanın beslendiği merkezi PostgreSQL + Prisma veritabanı şemasını (kullanıcılar, etkinlikler, QR kayıtlar, blog/makaleler, device_tokens, notifications) ve mobil istemciden gelecek yoğun okuma/listeleme sorgularının performans optimizasyonunu yönetir.
 
-- Bulut Sarıtaş (DevOps, Sunucu & Deployment Sorumlusu):
-  Mobil repo CI/CD süreçlerini, otomatik kod analizi ve derleme (build) kontrollerini ve ortak Backend/Veritabanı sunucu altyapısını yönetir.
+- Bulut Sarıtaş (@bulutsrttt) (DevOps, Sunucu & Deployment Sorumlusu):
+  Flutter CI/CD süreçlerini, GitHub Actions kod analizi/test/build kontrollerini, Firebase/FCM ortam yapılandırmasını ve ortak Backend/Veritabanı sunucu altyapısını yönetir.
 
 ====================================================================
 4. ÇALIŞMA STİLİ VE OPERASYONEL SÜREÇLER
 ====================================================================
-- Geliştirme Ortamı: Tüm ekip geliştirme süreçlerini Google Antigravity IDE üzerinden yürütür.
-- Merkezi Yönetim: Tüm görevler GitHub Organization (yyu-teknoloji-toplulugu) altındaki merkezi GitHub Projects Kanban panosundan takip edilir.
-- Pano Akışı: Backlog -> Todo -> In Progress -> In Review (PR) -> Done.
+- Geliştirme Ortamı: Tüm ekip geliştirme süreçlerini Google Antigravity IDE üzerinden yürütür. Yeni başlayanlar için adım adım rehber EKIP-BASLANGIC-REHBERI.txt dosyasındadır.
+- Merkezi Yönetim: Tüm görevler GitHub Organization (yyu-teknoloji-toplulugu) altındaki merkezi GitHub Projects ("Master Board") panosundan takip edilir.
+- Pano Akışı: Backlog -> Todo -> Üzerinde çalışılanlar -> In Review (PR) -> Done.
 - Sözleşme Öncelikli Geliştirme (Contract-First): Mobil ekip, Backend API tamamlanmasını beklemeden belirlenen API sözleşmesindeki örnek JSON verileriyle tüm ekranları ve arayüz akışlarını geliştirir; API hazır olduğunda gerçek uç noktalara bağlar.
 - Git ve Branch Kuralları:
   1. 'main' branch'ine doğrudan push yapılması kesinlikle yasaktır.
   2. Her mobil geliştirici kendi modülü için 'feat/modul-adi' veya 'fix/hata-adi' formatında ayrı branch açar (Ömer, Ahmet Can ve Deniz birbirinin kodunu ezmeden izole branch'lerde çalışır).
   3. PR açıldığında açıklama kısmına mutlaka ilgili görev numarası ('Closes #<issue_no>') eklenir.
-  4. Her PR otomatik olarak Barış Someroğlu'na (CODEOWNER) inceleme için atanır; güvenlik ve kalite onayından geçmeden 'main' branch'ine birleştirilmez.
+  4. Her PR otomatik olarak Barış Someroğlu'na (@barissomeroglu10 - CODEOWNER) inceleme için atanır; güvenlik ve kalite onayından geçmeden 'main' branch'ine birleştirilmez.
 
 ====================================================================
 5. ZORUNLU GÜVENLİK VE KOD KALİTESİ STANDARTLARI
 ====================================================================
-- API adresleri, anahtarlar ve gizli yapılandırmalar kod içine gömülemez; ortam yapılandırma dosyaları (.env) üzerinden yönetilir.
-- Kullanıcı oturum token'ları (JWT vb.) cihazda düz metin (plain storage) yerine güvenli depolama alanlarında (Secure Storage / Keychain / Keystore) saklanmalıdır.
+- API adresleri, anahtarlar ve gizli yapılandırmalar kod içine gömülemez; ortam yapılandırma dosyaları (.env) üzerinden yönetilir ve .env commit edilmez.
+- Kullanıcı oturum token'ları (JWT vb.) cihazda düz metin (SharedPreferences) yerine güvenli depolama alanlarında (flutter_secure_storage / Keychain / Keystore) saklanmalıdır.
 - Kullanıcı giriş formlarında istemci tarafı doğrulama (client-side validation) eksiksiz uygulanmalı, sunucudan dönen hata mesajları kullanıcı dostu ancak sistem detaylarını gizleyecek şekilde gösterilmelidir.

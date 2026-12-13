@@ -1,0 +1,179 @@
+================================================================================
+VAN YYÜ TEKNOLOJİ TOPLULUĞU — YAZILIM KOMİTESİ
+MOBİL EKİP (FLUTTER) BAŞLANGIÇ VE ÇALIŞMA REHBERİ
+================================================================================
+
+Hoş geldin! Eğer 1. sınıf öğrencisiysen ve daha önce büyük bir yazılım ekibinde,
+GitHub'da veya Google Antigravity IDE ile çalışmadıysan hiç endişelenme. Bu
+rehber, bilgisayarını sıfırdan hazırlayıp ilk görevini hatasız şekilde teslim
+edebilmen için adım adım yazılmıştır.
+
+--------------------------------------------------------------------------------
+BÖLÜM 1: GOOGLE ANTIGRAVITY IDE İNDİRME VE KURULUMU
+--------------------------------------------------------------------------------
+Ekip olarak ortak geliştirme ortamımız Google Antigravity IDE'dir.
+
+1. İndirme:
+   - Tarayıcıdan Google Antigravity resmi sayfasına git (antigravity.google) ve
+     işletim sistemine uygun sürümü indir:
+     * Windows: .exe kurulum dosyası (x64)
+     * macOS: Apple Silicon (M1/M2/M3/M4) veya Intel .dmg dosyası
+     * Linux: .deb / .AppImage paketi
+2. Kurulum:
+   - Windows'ta kurulum sihirbazını çalıştır; "Add to PATH" (komut satırından
+     açabilme) seçeneği varsa mutlaka işaretle.
+   - macOS'ta indirilen uygulamayı "Applications" (Uygulamalar) klasörüne sürükle.
+3. İlk Açılış:
+   - Antigravity IDE'yi açtığında senden giriş yapmanı ve temel düzeni seçmeni
+     isteyecek. Bir sonraki adımda Google AI Pro hesabını bağlayacağız.
+
+--------------------------------------------------------------------------------
+BÖLÜM 2: GOOGLE AI PRO TANIMLI MAİL HESABINI BAĞLAMA
+--------------------------------------------------------------------------------
+Topluluk çalışmalarında güçlü AI modellerini kesintisiz kullanabilmek için
+Google AI Pro tanımlı e-posta hesabını bağlaman gerekiyor.
+
+1. Antigravity IDE açıldığında sağ üstten veya başlangıç ekranından
+   "Sign in with Google" (Google ile Giriş Yap) butonuna tıkla.
+2. Tarayıcı açılacak. DİKKAT: Tarayıcıda birden fazla Gmail açık olabilir!
+   Mutlaka **Google AI Pro aboneliğinin tanımlı olduğu** e-posta adresini seç
+   ve izinleri onayla.
+3. Giriş tamamlandıktan sonra IDE'ye dön:
+   - Sağ alt/sohbet panelindeki model seçiciye tıkla.
+   - Hesabının aktif olduğunu (Pro/yüksek kapasiteli modellerin açık olduğunu)
+     kontrol et. Eğer ücretsiz kota görünüyorsa, yanlış Gmail ile girmişsin
+     demektir: IDE'den çıkış yapıp (Sign Out) doğru Google AI Pro hesabıyla
+     tekrar giriş yap.
+4. Güvenlik Notu: Antigravity ayarlarından terminal komut onayı / dosya erişim
+   izinlerini varsayılan güvenli modda bırak.
+
+--------------------------------------------------------------------------------
+BÖLÜM 3: GEREKLİ ARAÇLAR (GIT, GITHUB HESABI, FLUTTER SDK)
+--------------------------------------------------------------------------------
+Bilgisayarında şu 3 aracın kurulu olması gerekir:
+
+A) Git Kurulumu ve Kimlik Ayarı
+   1. git-scm.com adresinden Git'i indirip kur (macOS'ta terminalde `git --version`
+      yazınca otomatik kurulum penceresi çıkar).
+   2. Terminali (Windows'ta PowerShell veya Antigravity içi Terminal) aç ve
+      GitHub'da kullandığın ad ve e-posta ile kendini tanıt (TEK SEFERLİK):
+         git config --global user.name "Adin Soyadin"
+         git config --global user.email "github_mail_adresin@ornek.com"
+
+B) GitHub Organizasyonuna Katılma ve Yetki Kontrolü
+   1. GitHub hesabına gelen `yyu-teknoloji-toplulugu` organizasyon davetini
+      e-postandan veya github.com bildirimlerinden "Accept invitation" diyerek
+      kabul et.
+   2. Organizasyon üye listesinde yer aldığından emin ol (Proje Liderimiz
+      Barış Someroğlu seni görevlere atayabilsin).
+
+C) Flutter SDK Kurulumu (Mobil Ekip İçin Zorunlu)
+   1. docs.flutter.dev/get-started/install adresinden işletim sistemine uygun
+      Flutter SDK'yı kur (Antigravity / VS Code içinden de Flutter eklentisini
+      yükleyebilirsin).
+   2. Kurulum sonrası terminalde şu komutu çalıştırıp eksikleri gör:
+         flutter doctor
+   3. Android Emülatör (Android Studio üzerinden) veya kendi Android/iPhone
+      cihazını USB Hata Ayıklama (USB Debugging) ile bağlayarak test edebilirsin.
+
+--------------------------------------------------------------------------------
+BÖLÜM 4: PROJEYİ BİLGİSAYARINA İNDİRME (CLONE)
+--------------------------------------------------------------------------------
+1. Bilgisayarında projeler için temiz bir klasör oluştur (ör. `Belgeler/Projeler`).
+2. Antigravity IDE içinde File -> Open Folder veya Terminal üzerinden şu komutu
+   çalıştır:
+      git clone https://github.com/yyu-teknoloji-toplulugu/yyu-teknoloji-mobil.git
+      cd yyu-teknoloji-mobil
+3. Ortam dosyasını hazırla (`.env` dosyası şifrelere özel olduğu için repoda
+   bulunmaz, şablondan kopyalanır):
+      cp .env.example .env
+   (Windows PowerShell kullanıyorsan: `copy .env.example .env`)
+4. Paketleri kontrol et:
+      flutter pub get
+
+--------------------------------------------------------------------------------
+BÖLÜM 5: TAKIM İÇİ ÇALIŞMA AKIŞI (ADIM ADIM GÖREV TESLİMİ)
+--------------------------------------------------------------------------------
+Takımda kimsenin kodunun birbirini ezmemesi için şu sırayı ASLA bozmuyoruz:
+
+ADIM 1 — Görevini Master Board'dan Bul
+- GitHub'da organizasyonumuzun 1 numaralı panosuna git:
+  "YYÜ Teknoloji Topluluğu Yazılım Komitesi - Master Board"
+- "Mobil Uygulama" filtresinde kendi adına atanmış Issue'yu bul (ör. #7 veya #9).
+- Görev açıklamasına, "Bağımlılıklar" kısmına ve "Kabul Kriterleri"ne bak.
+- Çalışmaya başladığında kartın durumunu "Todo" -> "Üzerinde çalışılanlar" yap.
+
+ADIM 2 — Kendine Özel Branch (Dal) Aç!
+*** ALTIN KURAL: `main` branch'ine ASLA doğrudan kod yazılmaz ve push atılmaz! ***
+GitHub koruması zaten bunu engeller. Her görev için kendi dalını açmalısın:
+
+   git checkout main
+   git pull origin main
+   git checkout -b feat/gorev-kisa-adi
+
+Örnek branch isimleri:
+- Ömer:      git checkout -b feat/flutter-core-architecture
+- Ahmet Can: git checkout -b feat/mobile-auth-screens
+- Deniz:     git checkout -b feat/mobile-events-qr-ticket
+- Bulut:     git checkout -b feat/flutter-devops-ci
+
+ADIM 3 — Google Antigravity IDE ile Kod Geliştirme
+- Antigravity'nin yapay zeka sohbetine görev verirken her zaman `.antigravityrules`
+  dosyamızı ve Issue numaranı referans ver!
+  Örnek Prompt:
+  "Projedeki .antigravityrules ve docs/MIMARI-VE-ADMIN-PANELI.md kurallarına
+   uyarak Issue #7 kapsamında Splash, Login ve Register ekranlarını geliştir.
+   Token'ları yalnızca SecureStorageService içinde sakla ve form doğrulaması ekle."
+- Kod yazıldıktan sonra mutlaka kendi bilgisayarında test et:
+   flutter analyze
+   flutter test
+   flutter run
+
+ADIM 4 — Değişiklikleri Kaydet (Commit) ve GitHub'a Gönder (Push)
+   git status
+   git add .
+   git commit -m "feat: giris ve kayit ekranlari eklendi (#7)"
+   git push -u origin feat/gorev-kisa-adi
+
+(Not: Commit mesajları kısa ve anlaşılır olmalı: `feat: ...`, `fix: ...`, `docs: ...`)
+
+ADIM 5 — Pull Request (PR) Aç ve Barış Someroğlu'nun Onayına Sun
+1. `git push` yaptıktan sonra terminalde çıkan GitHub linkine tıkla (veya
+   GitHub'da repo sayfasında "Compare & pull request" butonuna bas).
+2. Hedef branch'in `main`, kaynak branch'in ise senin `feat/...` branch'in
+   olduğundan emin ol.
+3. PR açıklama kısmına MUTLAKA şu satırı yaz (bu ifade görevi otomatik bağlar):
+      Closes #<issue_numaran>
+   (Örneğin 7 numaralı görev için: `Closes #7`)
+4. PR'ı oluşturduğunda `.github/CODEOWNERS` dosyası sayesinde Proje Lideri ve
+   Güvenlik/QA yetkilimiz Barış Someroğlu (@barissomeroglu10) otomatik olarak
+   inceleyici (Reviewer) atanacaktır.
+5. Master Board'da kartını "In Review (PR)" sütununa al.
+6. Barış inceleme sonrası düzeltme isterse aynı branch üzerinde düzeltip tekrar
+   `git commit` ve `git push` yapman yeterlidir (PR otomatik güncellenir).
+   Onay geldikten sonra PR `main` ile birleştirilir (merge) ve görevin "Done" olur!
+
+--------------------------------------------------------------------------------
+BÖLÜM 6: SIK YAPILAN HATALAR VE GÜVENLİK ALTIN KURALLARI
+--------------------------------------------------------------------------------
+1. `.env` DOSYASINI ASLA COMMIT ETME!
+   API adresleri veya anahtarlar `.env` içinde kalır. `.gitignore` bunu zaten
+   gizler; yine de `git status` çıktısında `.env` görürsen sakın ekleme.
+2. TOKEN'LARI DÜZ METİN SAKLAMA!
+   Kullanıcı JWT token'larını `SharedPreferences` içine yazmak yasaktır.
+   Yalnızca Ömer'in kurduğu `SecureStorageService` (`flutter_secure_storage`)
+   kullanılır.
+3. BAŞKASININ MODÜLÜNE DOKUNMA!
+   Her üye kendi `lib/features/<kendi_modulu>/` klasöründe çalışır. Ortak bir
+   dosyada (`router`, `theme`, `pubspec.yaml`) değişiklik gerekirse önce ekipte
+   Ömer (@omERdem555) ve Barış (@barissomeroglu10) ile haberleş.
+4. SÜREKLİ `main`'İ GÜNCEL TUT!
+   Yeni bir göreve başlarken `git checkout main && git pull origin main`
+   komutunu çalıştırmayı unutma ki arkadaşlarının yeni birleştirilen kodlarını
+   alabilesin.
+5. TAKILDIĞINDA HİÇ ÇEKİNME!
+   Hata aldığında ekran görüntüsü veya terminal çıktısıyla birlikte komite
+   grubunda paylaş; Ömer (Mimari), Bulut (DevOps) ve Barış (Liderlik/QA) her
+   adımda yardımcı olacaktır.
+
+Başarılar! — YYÜ Teknoloji Topluluğu Yazılım Geliştirme Komitesi

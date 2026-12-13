@@ -1,25 +1,31 @@
-# YYÜ Teknoloji Mobil — Geliştirme, Mimari ve Güvenlik Kuralları
+# YYÜ Teknoloji Mobil (Flutter) — Geliştirme, Mimari ve Güvenlik Kuralları
 
 Bu dosya, Google Antigravity IDE ve tüm geliştirici ekip tarafından `yyu-teknoloji-mobil` reposunda uyulması zorunlu standartları tanımlar.
 
-## 1. Mobil Mimari ve Kod Standartları
-- **Modüler Klasör Yapısı:** Kod tabanı sorumluluklara göre ayrılmalıdır (`core/`, `services/`, `features/auth/`, `features/profile/`, `features/events/`, `shared/` veya framework standardına uygun modüler katmanlar).
-- **İsimlendirme Kuralları:**
-  - Klasör ve dosya isimleri küçük harf ve tireli (`kebab-case`) veya kullanılan mobil framework'ün (ör. Flutter `snake_case`, React Native `camelCase`/`PascalCase`) resmi standardına uygun olmalıdır.
-  - Değişken ve fonksiyon isimleri `camelCase`, sınıf/bileşen isimleri `PascalCase` olmalıdır.
-- **Tek Sorumluluk ve Yeniden Kullanım:** Her fonksiyon/bileşen tek bir sorumluluğa sahip olmalı; tekrar eden iş mantığı, API çağrıları ve yardımcı fonksiyonlar ortak `services/` veya `utils/` katmanına taşınmalıdır.
-- **Sözleşme Öncelikli Geliştirme (Contract-First):** Mobil modüller, ortak Backend API uç noktaları tamamlanmadan önce tanımlanan API sözleşmesindeki mock JSON verileriyle geliştirilir; gerçek API hazır olduğunda merkezi API istemci katmanı üzerinden bağlanır.
-- **Merkezi API İstemcisi (HTTP Client):** Ekranlar doğrudan ham HTTP isteği atmamalı; tüm ağ çağrıları token enjeksiyonu, zaman aşımı (timeout) ve hata yakalamayı yöneten tek bir merkezi API istemcisi üzerinden geçmelidir.
+## 1. Teknoloji Yığını ve Flutter Mimari Standartları
+- **Kesin Teknoloji Yığını:** Flutter (Dart), Riverpod (`flutter_riverpod`), GoRouter (`go_router`), Dio (`dio`), `flutter_secure_storage`, `flutter_dotenv`, `qr_flutter`, `flutter_markdown`, `firebase_messaging`.
+- **Feature-First Modüler Klasör Yapısı:** Kod tabanı sorumluluklara göre ayrılmalıdır:
+  - `lib/core/` (`config/`, `network/`, `storage/`, `router/`, `theme/`, `errors/`, `utils/`)
+  - `lib/shared/` (ortak widget'lar, kartlar, butonlar, boş/yükleniyor durum bileşenleri)
+  - `lib/features/<modul>/` (`auth/`, `home/`, `events/`, `blog/`, `notifications/`, `profile/`) — her modül içinde `data/`, `domain/`, `presentation/` katmanları.
+- **İsimlendirme Kuralları (Dart / Flutter Standardı):**
+  - Dosya ve klasör isimleri mutlaka küçük harf ve alt çizgili (`snake_case`, örn. `event_detail_screen.dart`, `secure_storage_service.dart`) olmalıdır.
+  - Sınıf, widget ve enum isimleri `PascalCase`; değişken, parametre ve fonksiyon isimleri `camelCase` olmalıdır.
+- **Tek Sorumluluk ve Yeniden Kullanım:** Her widget/fonksiyon tek bir sorumluluğa sahip olmalı; tekrar eden iş mantığı, API çağrıları ve formatlayıcılar `core/` veya `shared/` katmanına taşınmalıdır.
+- **Sözleşme Öncelikli Geliştirme (Contract-First):** Mobil modüller, ortak Backend API (`yyu-teknoloji-web/apps/api`) tamamlanmadan önce Swagger sözleşmesine uygun mock JSON verileriyle geliştirilir; gerçek API hazır olduğunda tek bir ortam bayrağı (`ENABLE_MOCK_API=false`) ile Dio istemcisine bağlanır.
+- **Merkezi Dio API İstemcisi:** Ekranlar (`Widget`) asla doğrudan HTTP isteği atmamalıdır; tüm ağ çağrıları token enjeksiyonu, zaman aşımı (timeout) ve standart hata zarfını yöneten tek bir merkezi `DioClient` ve repository katmanı üzerinden geçmelidir.
 
 ## 2. Zorunlu Güvenlik Kuralları (Siber Güvenlik & QA)
-- **Gizli Anahtar Yönetimi:** HİÇBİR API adresi, API anahtarı, OAuth istemci sırrı, JWT secret veya token doğrudan kaynak kod içine (hardcoded) yazılamaz. Tüm ortam yapılandırmaları `.env` dosyasından yönetilir ve `.env` asla commit edilmez (örnek şablon olarak yalnızca `.env.example` tutulur).
-- **Secure Storage Token Güvenliği:** Kullanıcı oturum token'ları (JWT Access/Refresh Token vb.) cihazda düz metin depolama (`SharedPreferences`, `AsyncStorage`, `localStorage`) yerine mutlaka işletim sistemi seviyesinde şifreli güvenli depolama alanlarında (**iOS Keychain / Android Keystore — Secure Storage**) saklanmalıdır.
-- **İstemci Tarafı Doğrulama (Client-Side Validation):** Kayıt, giriş ve etkinlik başvuru formlarında tüm kullanıcı girdileri istemci tarafında format, uzunluk ve boş alan kontrollerinden geçirilmeli; sunucu tarafında da tekrar doğrulanmalıdır.
-- **Güvenli Hata Yönetimi:** Sunucudan dönen teknik hata mesajları (stack trace, iç endpoint yolları, veritabanı detayları) son kullanıcıya gösterilmemeli; kullanıcıya sade ve anlaşılır mesajlar sunulmalıdır.
-- **Yetkilendirme ve Oturum Yaşam Döngüsü:** Yetkisiz (401/403) yanıtlarında yerel oturum güvenli şekilde temizlenmeli ve kullanıcı giriş ekranına yönlendirilmelidir. Loglama sırasında token, parola veya kişisel veriler konsola yazdırılmamalıdır.
+- **Gizli Anahtar Yönetimi:** HİÇBİR API adresi, API anahtarı, Firebase yapılandırması (`google-services.json`, `GoogleService-Info.plist`), OAuth sırrı veya JWT doğrudan kaynak kod içine (hardcoded) yazılamaz. Ortam ayarları `.env` (`--dart-define` / `flutter_dotenv`) ile yönetilir; yalnızca `.env.example` commit edilir.
+- **Secure Storage Token Güvenliği:** Kullanıcı oturum token'ları (JWT Access/Refresh Token vb.) cihazda düz metin depolamada (`SharedPreferences`, `Hive` şifresiz kutu vb.) ASLA saklanamaz. Yalnızca işletim sistemi seviyesinde şifreli güvenli depolama (`flutter_secure_storage` — **iOS Keychain / Android Keystore**) kullanılmalıdır.
+- **QR Bilet ve Kimlik Kartı Güvenliği:** Etkinlik QR bileti ve dijital üye kartı yalnızca sunucunun ürettiği tahmin edilemez, kriptografik `qr_token` değerini üretir/gösterir. Sıralı `user_id` veya `event_id` doğrudan QR içine konulamaz.
+- **Blog / Makale / Haber İçerik Güvenliği:** Sunucudan gelen Markdown veya metin içerikleri `flutter_markdown` ile güvenli şekilde render edilmeli, ham HTML/script çalıştırılmamalı ve harici linkler doğrulanmalıdır.
+- **İstemci Tarafı Doğrulama (Client-Side Validation):** Kayıt, giriş ve etkinlik başvuru formlarında tüm kullanıcı girdileri format, uzunluk ve boş alan kontrollerinden geçirilmeli; sunucu tarafında da tekrar doğrulanmalıdır.
+- **Güvenli Hata Yönetimi ve Loglama:** Sunucudan dönen teknik hata mesajları (stack trace, iç endpoint yolları, veritabanı detayları) son kullanıcıya gösterilmemelidir. `print()` veya `debugPrint()` ile parola, JWT token veya kişisel veri konsola yazdırılamaz.
+- **Yetkilendirme ve Oturum Yaşam Döngüsü:** `401 Unauthorized` yanıtlarında token yenileme başarısız olursa `SecureStorage` temizlenmeli ve kullanıcı giriş ekranına yönlendirilmelidir. Çıkış yapıldığında cihaz FCM push token'ı da sunucudan pasifleştirilmelidir.
 
 ## 3. Git, Branch ve Pull Request Akışı
 - Doğrudan `main` branch'ine commit veya push yapılamaz.
-- Her görev için `feat/<modul-adi>` veya `fix/<hata-adi>` formatında izole bir branch açılır.
+- Her görev için `feat/<modul-adi>`, `fix/<hata-adi>` veya `docs/<konu>` formatında izole bir branch açılır.
 - Açılan her Pull Request (PR) açıklamasına mutlaka ilgili Issue numarası (`Closes #<issue_no>`) eklenmelidir.
-- Her PR otomatik olarak `@barissomeroglu10` (CODEOWNER) incelemesine düşer; güvenlik, kod kalitesi ve QA onayından geçmeden `main` branch'ine merge edilmez.
+- Her PR otomatik olarak `@barissomeroglu10` (CODEOWNER) incelemesine düşer; `flutter analyze`, `flutter test`, güvenlik ve QA onayından geçmeden `main` branch'ine merge edilmez.
