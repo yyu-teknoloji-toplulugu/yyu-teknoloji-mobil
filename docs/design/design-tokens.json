@@ -1,0 +1,407 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "$metadata": {
+    "name": "YYU Teknoloji Toplulugu Mobil Design System",
+    "version": "1.0.0",
+    "issue": "#4",
+    "fontFamily": "Inter",
+    "tokenSetOrder": [
+      "global"
+    ]
+  },
+  "global": {
+    "color": {
+      "brand": {
+        "navy": {
+          "950": {
+            "$value": "#071426",
+            "$type": "color",
+            "$description": "En koyu kurumsal lacivert (Splash gradient alt tonu)"
+          },
+          "900": {
+            "$value": "#0B1F3A",
+            "$type": "color",
+            "$description": "Ana kurumsal lacivert (Primary brand, koyu yuzeyler ve basliklar)"
+          },
+          "800": {
+            "$value": "#132E54",
+            "$type": "color",
+            "$description": "Ikincil koyu lacivert (Hover / pressed koyu yuzey)"
+          },
+          "700": {
+            "$value": "#1E4175",
+            "$type": "color",
+            "$description": "Orta lacivert vurgu"
+          },
+          "100": {
+            "$value": "#E6EDF7",
+            "$type": "color",
+            "$description": "Acik lacivert rozet ve kategori zemini"
+          },
+          "50": {
+            "$value": "#F2F6FC",
+            "$type": "color",
+            "$description": "Ultra acik lacivert yuzey"
+          }
+        },
+        "electric": {
+          "700": {
+            "$value": "#1448CC",
+            "$type": "color",
+            "$description": "Elektrik mavisi basili/pressed durum"
+          },
+          "600": {
+            "$value": "#1D5EFF",
+            "$type": "color",
+            "$description": "Ana elektrik mavisi (Primary CTA, aktif tab, focus border, link)"
+          },
+          "500": {
+            "$value": "#3B76FF",
+            "$type": "color",
+            "$description": "Parlak elektrik mavisi (Hover ve ikon vurgusu)"
+          },
+          "100": {
+            "$value": "#E8F0FF",
+            "$type": "color",
+            "$description": "Aktif navigation pill ve secili chip zemini"
+          },
+          "50": {
+            "$value": "#F3F7FF",
+            "$type": "color",
+            "$description": "Hafif elektrik mavisi bilgi yuzeyi"
+          }
+        },
+        "turquoise": {
+          "700": {
+            "$value": "#008694",
+            "$type": "color",
+            "$description": "Acik zeminde WCAG AA uyumlu koyu turkuaz metin/ikon"
+          },
+          "500": {
+            "$value": "#00B8C9",
+            "$type": "color",
+            "$description": "Ana turkuaz (Ikincil vurgu, progress bar, teknoloji aksani)"
+          },
+          "400": {
+            "$value": "#22D3E6",
+            "$type": "color",
+            "$description": "Koyu lacivert zeminde parlak turkuaz vurgu"
+          },
+          "100": {
+            "$value": "#E0F9FC",
+            "$type": "color",
+            "$description": "Turkuaz etiket ve rozet zemini"
+          },
+          "50": {
+            "$value": "#F0FCFD",
+            "$type": "color",
+            "$description": "Ultra acik turkuaz yuzey"
+          }
+        }
+      },
+      "neutral": {
+        "white": {
+          "$value": "#FFFFFF",
+          "$type": "color",
+          "$description": "Saf beyaz (Kart, input, AppBar, Bottom Nav zemini)"
+        },
+        "gray": {
+          "50": {
+            "$value": "#F6F8FB",
+            "$type": "color",
+            "$description": "Ana sayfa arka plani (Scaffold background)"
+          },
+          "100": {
+            "$value": "#EDF1F7",
+            "$type": "color",
+            "$description": "Ikincil acik gri yuzey, pasif chip, shimmer tabani"
+          },
+          "200": {
+            "$value": "#DCE3EE",
+            "$type": "color",
+            "$description": "Kart kenarligi, divider, varsayilan input border"
+          },
+          "300": {
+            "$value": "#C2CDDD",
+            "$type": "color",
+            "$description": "Disabled border ve pasif sayfa noktasi"
+          },
+          "400": {
+            "$value": "#8B99AE",
+            "$type": "color",
+            "$description": "Placeholder metni ve pasif ikonlar"
+          },
+          "600": {
+            "$value": "#4E5D75",
+            "$type": "color",
+            "$description": "Ikincil govde metni, alt aciklamalar ve tarihler"
+          },
+          "900": {
+            "$value": "#0F172A",
+            "$type": "color",
+            "$description": "Birincil metin rengi"
+          }
+        }
+      },
+      "semantic": {
+        "success": {
+          "main": { "$value": "#0F9D76", "$type": "color" },
+          "text": { "$value": "#0B7A5C", "$type": "color" },
+          "surface": { "$value": "#E7F8F2", "$type": "color" },
+          "border": { "$value": "#A7E6D1", "$type": "color" }
+        },
+        "warning": {
+          "main": { "$value": "#D97706", "$type": "color" },
+          "text": { "$value": "#B45309", "$type": "color" },
+          "surface": { "$value": "#FEF3C7", "$type": "color" },
+          "border": { "$value": "#FCD34D", "$type": "color" }
+        },
+        "error": {
+          "main": { "$value": "#DC2626", "$type": "color" },
+          "text": { "$value": "#B91C1C", "$type": "color" },
+          "surface": { "$value": "#FEE2E2", "$type": "color" },
+          "border": { "$value": "#FCA5A5", "$type": "color" }
+        },
+        "info": {
+          "main": { "$value": "#1D5EFF", "$type": "color" },
+          "text": { "$value": "#1448CC", "$type": "color" },
+          "surface": { "$value": "#E8F0FF", "$type": "color" },
+          "border": { "$value": "#BFDBFE", "$type": "color" }
+        }
+      }
+    },
+    "fontFamily": {
+      "sans": {
+        "$value": "Inter",
+        "$type": "fontFamily"
+      }
+    },
+    "fontWeight": {
+      "regular": { "$value": "400", "$type": "fontWeight" },
+      "medium": { "$value": "500", "$type": "fontWeight" },
+      "semiBold": { "$value": "600", "$type": "fontWeight" },
+      "bold": { "$value": "700", "$type": "fontWeight" },
+      "extraBold": { "$value": "800", "$type": "fontWeight" }
+    },
+    "fontSize": {
+      "displayLarge": { "$value": "32px", "$type": "dimension" },
+      "headlineLarge": { "$value": "26px", "$type": "dimension" },
+      "headlineMedium": { "$value": "22px", "$type": "dimension" },
+      "titleLarge": { "$value": "18px", "$type": "dimension" },
+      "titleMedium": { "$value": "16px", "$type": "dimension" },
+      "bodyLarge": { "$value": "16px", "$type": "dimension" },
+      "bodyMedium": { "$value": "14px", "$type": "dimension" },
+      "bodySmall": { "$value": "12px", "$type": "dimension" },
+      "labelLarge": { "$value": "14px", "$type": "dimension" },
+      "labelMedium": { "$value": "12px", "$type": "dimension" },
+      "labelSmall": { "$value": "11px", "$type": "dimension" }
+    },
+    "typography": {
+      "displayLarge": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": "700",
+          "fontSize": "32px",
+          "lineHeight": "40px",
+          "letterSpacing": "-0.6px"
+        }
+      },
+      "headlineLarge": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": "700",
+          "fontSize": "26px",
+          "lineHeight": "34px",
+          "letterSpacing": "-0.4px"
+        }
+      },
+      "headlineMedium": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": "600",
+          "fontSize": "22px",
+          "lineHeight": "30px",
+          "letterSpacing": "-0.3px"
+        }
+      },
+      "titleLarge": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": "600",
+          "fontSize": "18px",
+          "lineHeight": "26px",
+          "letterSpacing": "-0.2px"
+        }
+      },
+      "titleMedium": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": "600",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "letterSpacing": "-0.1px"
+        }
+      },
+      "bodyLarge": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": "400",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "letterSpacing": "0px"
+        }
+      },
+      "bodyMedium": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": "400",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "letterSpacing": "0px"
+        }
+      },
+      "bodySmall": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "18px",
+          "letterSpacing": "0.1px"
+        }
+      },
+      "labelLarge": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": "600",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "letterSpacing": "0.1px"
+        }
+      },
+      "labelMedium": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": "600",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "letterSpacing": "0.2px"
+        }
+      },
+      "labelSmall": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "Inter",
+          "fontWeight": "500",
+          "fontSize": "11px",
+          "lineHeight": "14px",
+          "letterSpacing": "0.2px"
+        }
+      }
+    },
+    "spacing": {
+      "xs": { "$value": "4px", "$type": "dimension" },
+      "sm": { "$value": "8px", "$type": "dimension" },
+      "md": { "$value": "12px", "$type": "dimension" },
+      "lg": { "$value": "16px", "$type": "dimension" },
+      "xl": { "$value": "20px", "$type": "dimension" },
+      "2xl": { "$value": "24px", "$type": "dimension" },
+      "3xl": { "$value": "32px", "$type": "dimension" },
+      "4xl": { "$value": "40px", "$type": "dimension" },
+      "5xl": { "$value": "48px", "$type": "dimension" }
+    },
+    "borderRadius": {
+      "xs": { "$value": "6px", "$type": "dimension" },
+      "sm": { "$value": "8px", "$type": "dimension" },
+      "md": { "$value": "12px", "$type": "dimension" },
+      "lg": { "$value": "16px", "$type": "dimension" },
+      "xl": { "$value": "20px", "$type": "dimension" },
+      "2xl": { "$value": "24px", "$type": "dimension" },
+      "full": { "$value": "9999px", "$type": "dimension" }
+    },
+    "shadow": {
+      "sm": {
+        "$type": "shadow",
+        "$value": {
+          "x": "0px",
+          "y": "2px",
+          "blur": "8px",
+          "spread": "0px",
+          "color": "rgba(11, 31, 58, 0.06)"
+        }
+      },
+      "md": {
+        "$type": "shadow",
+        "$value": {
+          "x": "0px",
+          "y": "6px",
+          "blur": "20px",
+          "spread": "0px",
+          "color": "rgba(11, 31, 58, 0.08)"
+        }
+      },
+      "nav": {
+        "$type": "shadow",
+        "$value": {
+          "x": "0px",
+          "y": "-4px",
+          "blur": "16px",
+          "spread": "0px",
+          "color": "rgba(11, 31, 58, 0.06)"
+        }
+      },
+      "cta": {
+        "$type": "shadow",
+        "$value": {
+          "x": "0px",
+          "y": "8px",
+          "blur": "20px",
+          "spread": "0px",
+          "color": "rgba(29, 94, 255, 0.24)"
+        }
+      }
+    },
+    "component": {
+      "button": {
+        "height": { "$value": "52px", "$type": "dimension" },
+        "heightCompact": { "$value": "44px", "$type": "dimension" },
+        "radius": { "$value": "12px", "$type": "dimension" },
+        "paddingHorizontal": { "$value": "20px", "$type": "dimension" }
+      },
+      "input": {
+        "height": { "$value": "52px", "$type": "dimension" },
+        "radius": { "$value": "12px", "$type": "dimension" },
+        "borderWidth": { "$value": "1px", "$type": "dimension" },
+        "focusBorderWidth": { "$value": "1.5px", "$type": "dimension" },
+        "paddingHorizontal": { "$value": "16px", "$type": "dimension" }
+      },
+      "card": {
+        "radius": { "$value": "16px", "$type": "dimension" },
+        "padding": { "$value": "16px", "$type": "dimension" },
+        "borderWidth": { "$value": "1px", "$type": "dimension" }
+      },
+      "bottomNav": {
+        "tabCount": { "$value": "4", "$type": "other", "$description": "Ana Akis, Etkinlikler, Blog/Makaleler, Profil" },
+        "height": { "$value": "68px", "$type": "dimension" },
+        "iconSize": { "$value": "24px", "$type": "dimension" },
+        "pillWidth": { "$value": "56px", "$type": "dimension" },
+        "pillHeight": { "$value": "30px", "$type": "dimension" }
+      },
+      "headerNotificationButton": {
+        "size": { "$value": "40px", "$type": "dimension" },
+        "touchTarget": { "$value": "44px", "$type": "dimension" },
+        "radius": { "$value": "12px", "$type": "dimension" },
+        "iconSize": { "$value": "22px", "$type": "dimension" }
+      }
+    }
+  }
+}
