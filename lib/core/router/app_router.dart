@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/profile/presentation/screens/member_qr_card_screen.dart';
+import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../shared/widgets/app_scaffold.dart';
 import 'route_names.dart';
 
@@ -31,10 +33,7 @@ class _PlaceholderScreen extends StatelessWidget {
         ],
       ),
       body: Center(
-        child: Text(
-          title,
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
+        child: Text(title, style: Theme.of(context).textTheme.titleMedium),
       ),
     );
   }
@@ -47,8 +46,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // Auth rotaları
       GoRoute(
         path: RouteNames.splash,
-        builder: (context, state) =>
-            const _PlaceholderScreen(title: 'Splash'),
+        builder: (context, state) => const _PlaceholderScreen(title: 'Splash'),
       ),
       GoRoute(
         path: RouteNames.login,
@@ -66,6 +64,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: RouteNames.notifications,
         builder: (context, state) =>
             const _PlaceholderScreen(title: 'Bildirimler'),
+      ),
+
+      // Tam ekran Dijital QR Üye Kimlik Kartı (alt navigasyon gizlenir)
+      GoRoute(
+        path: ProfileScreen.qrCardRoutePath,
+        builder: (context, state) => const MemberQrCardScreen(),
       ),
 
       // 4 sekmeli Bottom Navigation ShellRoute
@@ -107,8 +111,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: RouteNames.profile,
-                builder: (context, state) =>
-                    const _PlaceholderScreen(title: 'Profil'),
+                builder: (context, state) => const ProfileScreen(),
               ),
             ],
           ),
