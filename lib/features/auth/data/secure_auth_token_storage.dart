@@ -35,6 +35,7 @@ class SecureAuthTokenStorage implements AuthTokenStorage {
   // Çekirdek mimariyle uyumlu standart anahtar isimleri.
   static const String accessTokenKey = 'yyu_access_token';
   static const String refreshTokenKey = 'yyu_refresh_token';
+  static const String onboardingSeenKey = 'yyu_has_seen_onboarding';
 
   @override
   Future<void> saveTokens(AuthTokens tokens) async {
@@ -59,7 +60,20 @@ class SecureAuthTokenStorage implements AuthTokenStorage {
   }
 
   @override
+  Future<bool> hasSeenOnboarding() async {
+    final raw = await _storage.read(key: onboardingSeenKey);
+    return raw == 'true';
+  }
+
+  @override
+  Future<void> markOnboardingSeen() {
+    return _storage.write(key: onboardingSeenKey, value: 'true');
+  }
+
+  @override
   Future<void> clearTokens() async {
+    // Not: Oturum kapatıldığında yalnızca JWT token'ları silinir;
+    // `onboardingSeenKey` korunur ki kullanıcı her çıkışta tekrar tanıtım görmesin.
     await Future.wait([
       _storage.delete(key: accessTokenKey),
       _storage.delete(key: refreshTokenKey),

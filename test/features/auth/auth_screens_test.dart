@@ -1,15 +1,7 @@
 // ============================================================================
 // DOSYA: test/features/auth/auth_screens_test.dart
-// GÖREV: Issue #7 — Auth Doğrulama, Oturum Yönlendirme ve Widget Testleri
+// GÖREV: Issue #7 — Auth Doğrulama, Onboarding, Oturum Yönlendirme ve Widget Testleri
 // ============================================================================
-//
-// ÖĞRENME NOTU (Neden Test Yazıyoruz?):
-// GitHub Actions CI her PR açıldığında otomatik olarak `flutter analyze` ve
-// `flutter test` çalıştırır. Bu testler:
-// 1. Form kurallarının (`AuthValidators`) doğru çalıştığını,
-// 2. Splash ekranının token varsa `/home`, yoksa `/login` sayfasına gittiğini,
-// 3. Başarılı giriş/kayıt sonrası JWT token'larının güvenli depolamaya yazıldığını,
-// 4. Hatalı girişte token yazılmadığını ve güvenli hata banner'ı açıldığını doğrular.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,16 +13,22 @@ import 'package:yyu_teknoloji_mobil/features/auth/data/secure_auth_token_storage
 import 'package:yyu_teknoloji_mobil/features/auth/domain/auth_repository.dart';
 import 'package:yyu_teknoloji_mobil/features/auth/domain/auth_validators.dart';
 import 'package:yyu_teknoloji_mobil/features/auth/presentation/screens/login_screen.dart';
+import 'package:yyu_teknoloji_mobil/features/auth/presentation/screens/onboarding_screen.dart';
 import 'package:yyu_teknoloji_mobil/features/auth/presentation/screens/register_screen.dart';
 import 'package:yyu_teknoloji_mobil/features/auth/presentation/screens/splash_screen.dart';
 
 /// Test ortamında gerçek işletim sistemi Keystore/Keychain'i olmadığı için
 /// aynı `AuthTokenStorage` sözleşmesini bellekte (RAM) taklit eden sahte kasa.
 class InMemoryAuthTokenStorage implements AuthTokenStorage {
-  InMemoryAuthTokenStorage({this.accessToken, this.refreshToken});
+  InMemoryAuthTokenStorage({
+    this.accessToken,
+    this.refreshToken,
+    this.seenOnboarding = true,
+  });
 
   String? accessToken;
   String? refreshToken;
+  bool seenOnboarding;
 
   @override
   Future<void> saveTokens(AuthTokens tokens) async {
@@ -45,6 +43,14 @@ class InMemoryAuthTokenStorage implements AuthTokenStorage {
   Future<bool> hasActiveSession() async {
     return (accessToken != null && accessToken!.isNotEmpty) ||
         (refreshToken != null && refreshToken!.isNotEmpty);
+  }
+
+  @override
+  Future<bool> hasSeenOnboarding() async => seenOnboarding;
+
+  @override
+  Future<void> markOnboardingSeen() async {
+    seenOnboarding = true;
   }
 
   @override
@@ -66,6 +72,10 @@ Widget _buildTestApp({
         path: RouteNames.splash,
         builder: (context, state) =>
             const SplashScreen(minDisplayDuration: Duration.zero),
+      ),
+      GoRoute(
+        path: OnboardingScreen.routePath,
+        builder: (context, state) => const OnboardingScreen(),
       ),
       GoRoute(
         path: RouteNames.login,
@@ -139,18 +149,62 @@ void main() {
     });
   });
 
-  group('Splash, Login ve Register widget testleri', () {
-    testWidgets('Splash: token yoksa Login ekranına yönlendirir', (
-      tester,
-    ) async {
-      final storage = InMemoryAuthTokenStorage();
-      await tester.pumpWidget(
-        _buildTestApp(initialLocation: RouteNames.splash, storage: storage),
-      );
-      await tester.pumpAndSettle();
+  group('Splash, Onboarding, Login ve Register widget testleri', () {
+    testWidgets(
+      'Splash: ilk açılışta Onboarding ekranına gider ve 3 slayt sonunda Logine yönlendirir',
+      (tester) async {
+        tester.view.physicalSize = const Size(430, 932);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
 
-      expect(find.text('Tekrar Hoş Geldin'), findsOneWidget);
-    });
+        final storage = InMemoryAuthTokenStorage(seenOnboarding: false);
+        await tester.pumpWidget(
+          _buildTestApp(initialLocation: RouteNames.splash, storage: storage),
+        );
+        await tester.pumpAndSettle();
+
+        // 1. Slayt
+        expect(
+          find.text('Tek Tıkla Katıl, QR Biletinle Giriş Yap'),
+          findsOneWidget,
+        );
+        expect(find.text('Atla'), findsOneWidget);
+        await tester.tap(find.byKey(const Key('onboarding_cta_button')));
+        await tester.pumpAndSettle();
+
+        // 2. Slayt
+        expect(
+          find.text('Kampüsten Teknoloji ve Yazılım İçerikleri'),
+          findsOneWidget,
+        );
+        await tester.tap(find.byKey(const Key('onboarding_cta_button')));
+        await tester.pumpAndSettle();
+
+        // 3. Slayt: "Atla" gizlenmeli, buton "Başla" olmalı
+        expect(find.text('Hiçbir Fırsatı Kaçırma'), findsOneWidget);
+        expect(find.text('Atla'), findsNothing);
+        expect(find.text('Başla'), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('onboarding_cta_button')));
+        await tester.pumpAndSettle();
+
+        expect(storage.seenOnboarding, isTrue);
+        expect(find.text('Tekrar Hoş Geldin'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Splash: onboarding görüldüyse ve token yoksa Login ekranına yönlendirir',
+      (tester) async {
+        final storage = InMemoryAuthTokenStorage(seenOnboarding: true);
+        await tester.pumpWidget(
+          _buildTestApp(initialLocation: RouteNames.splash, storage: storage),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Tekrar Hoş Geldin'), findsOneWidget);
+      },
+    );
 
     testWidgets(
       'Splash: geçerli token varsa doğrudan Home ekranına yönlendirir',
@@ -271,10 +325,8 @@ void main() {
         );
         await tester.pump();
 
-        // Şifre güç göstergesi "Güçlü şifre" göstermeli
         expect(find.text('Güçlü şifre'), findsOneWidget);
 
-        // KVKK kutusu işaretli değilken Kayıt Ol'a bas
         await tester.tap(find.byKey(const Key('register_submit_button')));
         await tester.pump();
 
@@ -284,7 +336,6 @@ void main() {
         );
         expect(storage.accessToken, isNull);
 
-        // KVKK kutusunu işaretle ve tekrar gönder
         await tester.tap(find.byKey(const Key('register_terms_checkbox')));
         await tester.pump();
         await tester.tap(find.byKey(const Key('register_submit_button')));

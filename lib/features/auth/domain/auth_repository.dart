@@ -38,10 +38,11 @@ class AuthException implements Exception {
   String toString() => message;
 }
 
-/// JWT token'larını işletim sisteminin şifreli kasasında
-/// (Android Keystore / iOS Keychain) saklamak için sözleşme.
+/// JWT token'larını ve ilk açılış (`hasSeenOnboarding`) durumunu işletim sisteminin
+/// şifreli kasasında (Android Keystore / iOS Keychain) saklamak için sözleşme.
 ///
-/// GÜVENLİK KURALI: `SharedPreferences` gibi düz metin depolama KESİNLİKLE yasaktır.
+/// GÜVENLİK KURALI: Token'lar için `SharedPreferences` gibi düz metin depolama
+/// KESİNLİKLE yasaktır.
 abstract interface class AuthTokenStorage {
   /// Access ve Refresh token'ları güvenli kasaya yazar.
   Future<void> saveTokens(AuthTokens tokens);
@@ -52,11 +53,17 @@ abstract interface class AuthTokenStorage {
   /// Kasada geçerli bir oturum anahtarı olup olmadığını kontrol eder (Splash ekranı kullanır).
   Future<bool> hasActiveSession();
 
+  /// Kullanıcının 3 slaytlık Onboarding tanıtım ekranını daha önce görüp görmediğini döndürür.
+  Future<bool> hasSeenOnboarding();
+
+  /// Onboarding tanıtım ekranı tamamlandığında veya atlandığında işaretler.
+  Future<void> markOnboardingSeen();
+
   /// Çıkış yapıldığında veya oturum geçersiz olduğunda tüm token'ları siler.
   Future<void> clearTokens();
 }
 
-/// Giriş ve kayıt işlemlerini tanımlayan sözleşme.
+/// Giriş, kayıt ve sunucu oturum sonlandırma işlemlerini tanımlayan sözleşme.
 abstract interface class AuthRepository {
   /// E-posta ve parola ile giriş yapar, başarılıysa [AuthTokens] döndürür.
   Future<AuthTokens> login({required String email, required String password});
@@ -68,4 +75,8 @@ abstract interface class AuthRepository {
     required String password,
     String? department,
   });
+
+  /// Çıkış yapılırken cihazın FCM push bildirim kaydını sunucuda pasifleştirir
+  /// (`.antigravityrules` Bölüm 2 oturum yaşam döngüsü kuralı).
+  Future<void> deactivateDeviceOnLogout();
 }

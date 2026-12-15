@@ -66,6 +66,9 @@ class MockAuthRepository implements AuthRepository {
       refreshToken: 'mock.refresh.jwt.token',
     );
   }
+
+  @override
+  Future<void> deactivateDeviceOnLogout() async {}
 }
 
 /// Gerçek Backend API (`yyu-teknoloji-web/apps/api`) hazır olduğunda
@@ -136,6 +139,17 @@ class RemoteAuthRepository implements AuthRepository {
       );
     } on AppException catch (e) {
       throw AuthException(e.message);
+    }
+  }
+
+  @override
+  Future<void> deactivateDeviceOnLogout() async {
+    try {
+      // `.antigravityrules` Bölüm 2: Çıkış yapıldığında cihaz FCM push token'ı
+      // sunucudan pasifleştirilir. Ağ kesik olsa bile yerel çıkış engellenmez.
+      await _dioClient.delete<void>('/me/device-tokens');
+    } catch (_) {
+      // Güvenli sessiz geri dönüş: Yerel token silme işlemi her koşulda tamamlanır.
     }
   }
 

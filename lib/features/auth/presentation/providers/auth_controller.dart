@@ -10,13 +10,25 @@
 //   1. `isLoading = true` yaparak butonda dönen yükleme halkasını (spinner) açar.
 //   2. `AuthRepository` üzerinden giriş/kayıt isteğini çalıştırır.
 //   3. Başarılıysa JWT token'ları şifreli kasaya (`AuthTokenStorage`) kaydeder.
-//   4. Hata olursa teknik detayları gizleyip kullanıcı dostu `errorMessage` üretir.
+//   4. Splash ekranı için ilk açılış / oturum durumuna göre gidilecek rotayı belirler.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/auth_repository_impl.dart';
 import '../../data/secure_auth_token_storage.dart';
 import '../../domain/auth_repository.dart';
+
+/// Splash ekranındaki kontrol sonrasında gidilecek hedef ekran (`CORE-SCREENS.md` Bölüm 1).
+enum SplashDestination {
+  /// Uygulama ilk kez açıldı ve aktif oturum yok -> `/onboarding`
+  onboarding,
+
+  /// Tanıtım daha önce görüldü ve aktif oturum yok -> `/login`
+  login,
+
+  /// Şifreli kasada geçerli JWT oturumu var -> `/home`
+  home,
+}
 
 /// Auth ekranlarının anlık durumunu temsil eden değişmez (immutable) veri sınıfı.
 class AuthState {
@@ -25,7 +37,7 @@ class AuthState {
   /// İstek devam ederken `true` olur; input'lar ve buton kilitlenir.
   final bool isLoading;
 
-  /// Sunucu veya ağ hatası varsa form kartının üstündeki `AppStatusBanner`'da gösterilir.
+  /// Sunucu veya ağ hatası varsa form kartının üstündeki `AuthStatusBanner`'da gösterilir.
   final String? errorMessage;
 }
 
@@ -68,18 +80,34 @@ class AuthController extends Notifier<AuthState> {
     );
   }
 
-  /// Splash ekranında cihazda kayıtlı güvenli token olup olmadığını kontrol eder.
-  Future<bool> hasActiveSession() async {
+  /// Splash ekranında hem JWT oturumunu hem de Onboarding durumunu kontrol eder.
+  Future<SplashDestination> resolveSplashDestination() async {
     try {
-      return await _storage.hasActiveSession();
+      final hasSession = await _storage.hasActiveSession();
+      if (hasSession) {
+        return SplashDestination.home;
+      }
+      final seenOnboarding = await _storage.hasSeenOnboarding();
+      return seenOnboarding
+          ? SplashDestination.login
+          : SplashDestination.onboarding;
     } catch (_) {
-      // Depolama okuma hatası olursa güvenli varsayılan olarak giriş ekranına yönlendiririz.
-      return false;
+      return SplashDestination.login;
     }
   }
 
-  /// Oturumu kapatır ve şifreli kasadaki token'ları temizler.
+  /// Onboarding ekranında "Atla" veya "Başla" butonuna basıldığında çalışır.
+  Future<void> completeOnboarding() async {
+    try {
+      await _storage.markOnboardingSeen();
+    } catch (_) {
+      // Depolama erişim kısıtı olsa bile kullanıcının girişe geçmesi engellenmez.
+    }
+  }
+
+  /// Oturumu kapatır, FCM cihaz kaydını pasifleştirir ve kasadaki token'ları siler.
   Future<void> logout() async {
+    await _repository.deactivateDeviceOnLogout();
     await _storage.clearTokens();
     state = const AuthState();
   }
@@ -92,7 +120,10 @@ class AuthController extends Notifier<AuthState> {
     state = const AuthState(isLoading: true);
     try {
       final tokens = await request();
-      await _storage.saveTokens(tokens);
+      await Future.wait([
+        _storage.saveTokens(tokens),
+        _storage.markOnboardingSeen(),
+      ]);
       state = const AuthState();
       return true;
     } on AuthException catch (e) {

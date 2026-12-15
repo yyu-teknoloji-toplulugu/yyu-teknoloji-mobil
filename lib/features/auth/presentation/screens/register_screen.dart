@@ -1,12 +1,12 @@
 // ============================================================================
 // DOSYA: lib/features/auth/presentation/screens/register_screen.dart
 // GÖREV: Issue #7 — Register (Kayıt Ol) Ekranı
-// TASARIM REFERANSI: docs/design/CORE-SCREENS.md Bölüm 5
+// TASARIM REFERANSI: docs/design/CORE-SCREENS.md Bölüm 5 & 6
 // ============================================================================
 //
 // ÖĞRENME NOTU (Kayıt Ekranının Giriş Ekranından Farkları):
 // 1. Ad Soyad, E-posta, Bölüm/Fakülte (opsiyonel), Parola ve Parola Tekrar
-//    olmak üzere 5 alan içerir.
+//    olmak üzere 5 alan içerir ve hata durumunda ilk hatalı alana odaklanır.
 // 2. Parola alanına her harf yazıldığında (`onChanged`) `PasswordStrengthBar`
 //    canlı olarak güncellenir (Zayıf / Orta güçte / Güçlü şifre).
 // 3. KVKK ve topluluk üyelik kuralları onay kutusu (`_acceptedTerms`) işaretlenmeden
@@ -37,6 +37,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
+  final _fullNameFocus = FocusNode();
+  final _emailFocus = FocusNode();
+  final _departmentFocus = FocusNode();
+  final _passwordFocus = FocusNode();
+  final _confirmFocus = FocusNode();
+
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   bool _acceptedTerms = false;
@@ -50,7 +56,32 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     _departmentController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
+    _fullNameFocus.dispose();
+    _emailFocus.dispose();
+    _departmentFocus.dispose();
+    _passwordFocus.dispose();
+    _confirmFocus.dispose();
     super.dispose();
+  }
+
+  /// CORE-SCREENS.md Bölüm 6: Doğrulama hatasında ilk hatalı alana odaklanılır.
+  void _focusFirstInvalidField() {
+    if (AuthValidators.fullName(_fullNameController.text) != null) {
+      _fullNameFocus.requestFocus();
+    } else if (AuthValidators.email(_emailController.text) != null) {
+      _emailFocus.requestFocus();
+    } else if (AuthValidators.department(_departmentController.text) != null) {
+      _departmentFocus.requestFocus();
+    } else if (AuthValidators.registerPassword(_passwordController.text) !=
+        null) {
+      _passwordFocus.requestFocus();
+    } else if (AuthValidators.confirmPassword(
+          _confirmPasswordController.text,
+          _passwordController.text,
+        ) !=
+        null) {
+      _confirmFocus.requestFocus();
+    }
   }
 
   void _goToLogin() {
@@ -66,8 +97,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       _showTermsError = !_acceptedTerms;
     });
 
-    // Form alanlarından biri hatalıysa veya KVKK onayı işaretlenmemişse dur.
-    if (!isFormValid || !_acceptedTerms) return;
+    if (!isFormValid) {
+      _focusFirstInvalidField();
+      return;
+    }
+    if (!_acceptedTerms) return;
 
     final success = await ref
         .read(authControllerProvider.notifier)
@@ -183,6 +217,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             label: 'Ad Soyad',
                             hintText: 'Adınız Soyadınız',
                             controller: _fullNameController,
+                            focusNode: _fullNameFocus,
                             prefixIcon: Icons.person_outline_rounded,
                             enabled: !authState.isLoading,
                             textInputAction: TextInputAction.next,
@@ -196,6 +231,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             label: 'E-posta Adresi',
                             hintText: 'ad.soyad@yyu.edu.tr',
                             controller: _emailController,
+                            focusNode: _emailFocus,
                             prefixIcon: Icons.alternate_email_rounded,
                             enabled: !authState.isLoading,
                             keyboardType: TextInputType.emailAddress,
@@ -209,6 +245,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             label: 'Bölüm / Fakülte (Opsiyonel)',
                             hintText: 'Bilgisayar Mühendisliği',
                             controller: _departmentController,
+                            focusNode: _departmentFocus,
                             prefixIcon: Icons.school_outlined,
                             enabled: !authState.isLoading,
                             textInputAction: TextInputAction.next,
@@ -221,6 +258,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             label: 'Parola',
                             hintText: 'En az 8 karakter',
                             controller: _passwordController,
+                            focusNode: _passwordFocus,
                             prefixIcon: Icons.lock_outline_rounded,
                             obscureText: _obscurePassword,
                             enabled: !authState.isLoading,
@@ -256,7 +294,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               ),
                             ),
                           ),
-                          // Şifre güç göstergesi (PasswordStrengthBar)
                           PasswordStrengthBar(strength: _passwordStrength),
                           const SizedBox(height: 14),
                           AuthLabeledTextField(
@@ -264,6 +301,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             label: 'Parola Tekrar',
                             hintText: 'Parolayı tekrar girin',
                             controller: _confirmPasswordController,
+                            focusNode: _confirmFocus,
                             prefixIcon: Icons.lock_reset_rounded,
                             obscureText: _obscureConfirmPassword,
                             enabled: !authState.isLoading,

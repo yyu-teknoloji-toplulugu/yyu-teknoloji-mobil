@@ -5,12 +5,10 @@
 // ============================================================================
 //
 // ÖĞRENME NOTU (Bileşenlere Ayırma - Modülerlik):
-// Splash, Login ve Register ekranlarında tekrar eden marka başlığı (`BrandWordmark`),
-// güvenli hata kutusu (`AuthStatusBanner`), üst etiketli giriş alanı (`AuthTextField`),
-// birincil buton (`AuthPrimaryButton`) ve şifre güç göstergesini (`PasswordStrengthBar`)
-// burada küçük parçalar halinde tanımlıyoruz. Böylece ekran dosyalarımız sade ve
-// okunaklı kalır, ayrıca diğer ekip üyelerinin `lib/core/theme/` dosyalarıyla
-// git çakışması yaşanmaz.
+// Splash, Onboarding, Login ve Register ekranlarında tekrar eden marka başlığı
+// (`BrandWordmark`), güvenli hata kutusu (`AuthStatusBanner`), üst etiketli giriş
+// alanı (`AuthLabeledTextField`), birincil buton (`AuthPrimaryButton`) ve şifre
+// güç göstergesini (`PasswordStrengthBar`) burada küçük parçalar halinde tanımlıyoruz.
 
 import 'package:material_ui/material_ui.dart';
 
@@ -23,11 +21,16 @@ abstract final class AuthPalette {
   static const Color navy950 = Color(0xFF071426);
   static const Color navy900 = Color(0xFF0B1F3A);
   static const Color navy800 = Color(0xFF132E54);
+  static const Color navy100 = Color(0xFFE6EDF7);
+
   static const Color electric600 = Color(0xFF1D5EFF);
   static const Color electric700 = Color(0xFF1448CC);
   static const Color electric100 = Color(0xFFE8F0FF);
+
+  static const Color turquoise700 = Color(0xFF008694);
   static const Color turquoise500 = Color(0xFF00B8C9);
   static const Color turquoise400 = Color(0xFF22D3E6);
+  static const Color turquoise100 = Color(0xFFE0F9FC);
 
   // Nötr Yüzey & Metin Renkleri
   static const Color white = Color(0xFFFFFFFF);
@@ -117,7 +120,7 @@ class BrandWordmark extends StatelessWidget {
       );
     }
 
-    // Login ve Register ekranlarındaki açık zeminli kompakt yatay wordmark
+    // Onboarding, Login ve Register ekranlarındaki açık zeminli kompakt yatay wordmark
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -197,6 +200,7 @@ class AuthLabeledTextField extends StatelessWidget {
     required this.hintText,
     required this.controller,
     required this.prefixIcon,
+    this.focusNode,
     this.validator,
     this.obscureText = false,
     this.enabled = true,
@@ -214,6 +218,7 @@ class AuthLabeledTextField extends StatelessWidget {
   final String hintText;
   final TextEditingController controller;
   final IconData prefixIcon;
+  final FocusNode? focusNode;
   final String? Function(String?)? validator;
   final bool obscureText;
   final bool enabled;
@@ -245,6 +250,7 @@ class AuthLabeledTextField extends StatelessWidget {
         TextFormField(
           key: fieldKey,
           controller: controller,
+          focusNode: focusNode,
           enabled: enabled,
           obscureText: obscureText,
           keyboardType: keyboardType,
@@ -314,7 +320,7 @@ class AuthLabeledTextField extends StatelessWidget {
   }
 }
 
-/// 52px yüksekliğinde, yükleniyor (spinner) destekli birincil aksiyon butonu.
+/// 52px yüksekliğinde, `shadow.cta` gölgeli ve spinner destekli birincil aksiyon butonu.
 /// Referans: `docs/design/COMPONENTS.md` Bölüm 2 (`AppButton`).
 class AuthPrimaryButton extends StatelessWidget {
   const AuthPrimaryButton({
@@ -332,34 +338,53 @@ class AuthPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
-      child: ElevatedButton(
-        key: buttonKey,
-        // `isLoading` iken `null` vererek butonu kilitleriz (çift istek engellenir).
-        onPressed: isLoading ? null : onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AuthPalette.electric600,
-          foregroundColor: AuthPalette.white,
-          disabledBackgroundColor: AuthPalette.gray200,
-          disabledForegroundColor: AuthPalette.gray400,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          ),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-        ),
-        child: isLoading
-            ? const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.2,
-                  color: AuthPalette.white,
+    final radius = BorderRadius.circular(AppSpacing.radiusMd);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        // COMPONENTS.md Bölüm 2.2: shadow.cta (0 8px 20px rgba(29,94,255,0.24)),
+        // yükleniyor/pasif durumda gölge kaldırılır.
+        boxShadow: isLoading
+            ? const []
+            : [
+                BoxShadow(
+                  color: AuthPalette.electric600.withValues(alpha: 0.24),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
                 ),
-              )
-            : Text(label),
+              ],
+      ),
+      child: SizedBox(
+        width: double.infinity,
+        height: 52,
+        child: ElevatedButton(
+          key: buttonKey,
+          // `isLoading` iken `null` vererek butonu kilitleriz (çift istek engellenir).
+          onPressed: isLoading ? null : onPressed,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AuthPalette.electric600,
+            foregroundColor: AuthPalette.white,
+            disabledBackgroundColor: AuthPalette.gray200,
+            disabledForegroundColor: AuthPalette.gray400,
+            elevation: 0,
+            shape: RoundedRectangleBorder(borderRadius: radius),
+            textStyle: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          child: isLoading
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.2,
+                    color: AuthPalette.white,
+                  ),
+                )
+              : Text(label),
+        ),
       ),
     );
   }

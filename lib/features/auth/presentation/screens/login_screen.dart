@@ -1,13 +1,13 @@
 // ============================================================================
 // DOSYA: lib/features/auth/presentation/screens/login_screen.dart
 // GÖREV: Issue #7 — Login (Giriş Yap) Ekranı
-// TASARIM REFERANSI: docs/design/CORE-SCREENS.md Bölüm 4
+// TASARIM REFERANSI: docs/design/CORE-SCREENS.md Bölüm 4 & 6
 // ============================================================================
 //
 // ÖĞRENME NOTU (Bu Ekranda Neler Var?):
 // 1. `GlobalKey<FormState>` ile tüm kutuların doğrulamasını (`validate()`) tek seferde yaparız.
-// 2. `TextEditingController` kullanıcının yazdığı e-posta ve parolayı tutar;
-//    ekran kapandığında (`dispose()`) bellek sızıntısı olmaması için temizlenir.
+// 2. `FocusNode` ile doğrulama hatası olduğunda İLK hatalı alana otomatik odaklanırız
+//    (CORE-SCREENS.md Bölüm 6 Durum Matrisi kuralı).
 // 3. `_obscurePassword` değişkeni parola kutusundaki göz ikonuna basıldığında
 //    `setState` ile şifreyi gösterip gizler.
 // 4. Sunucu hatası varsa form kartının hemen üstünde `AuthStatusBanner` açılır.
@@ -33,22 +33,37 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _emailFocusNode = FocusNode();
+  final _passwordFocusNode = FocusNode();
   bool _obscurePassword = true;
 
   @override
   void dispose() {
-    // Ekran bellekten silinirken controller'ları kapatmak zorunludur.
+    // Ekran bellekten silinirken controller ve focusNode'ları kapatmak zorunludur.
     _emailController.dispose();
     _passwordController.dispose();
+    _emailFocusNode.dispose();
+    _passwordFocusNode.dispose();
     super.dispose();
   }
 
+  /// Doğrulama başarısız olduğunda ilk hatalı alanı bulup imleci oraya odaklar.
+  void _focusFirstInvalidField() {
+    if (AuthValidators.email(_emailController.text) != null) {
+      _emailFocusNode.requestFocus();
+    } else if (AuthValidators.loginPassword(_passwordController.text) != null) {
+      _passwordFocusNode.requestFocus();
+    }
+  }
+
   Future<void> _handleLogin() async {
-    // Açık olan klavyeyi kapat.
     FocusScope.of(context).unfocus();
 
-    // Formdaki tüm `validator` kurallarını çalıştır; hata varsa sunucuya gitme!
-    if (!_formKey.currentState!.validate()) return;
+    // Formdaki tüm `validator` kurallarını çalıştır; hata varsa ilk hatalı alana odaklan ve dur!
+    if (!_formKey.currentState!.validate()) {
+      _focusFirstInvalidField();
+      return;
+    }
 
     final success = await ref
         .read(authControllerProvider.notifier)
@@ -57,7 +72,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           password: _passwordController.text,
         );
 
-    // Giriş başarılıysa ve ekran hâlâ açıksa Ana Akış'a (`/home`) yönlendir.
     if (success && mounted) {
       context.go(RouteNames.home);
     }
@@ -87,7 +101,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            // CORE-SCREENS.md: kaydırırken klavye otomatik kapansın
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
             child: ConstrainedBox(
@@ -152,6 +165,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             label: 'E-posta Adresi',
                             hintText: 'ornek@yyu.edu.tr',
                             controller: _emailController,
+                            focusNode: _emailFocusNode,
                             prefixIcon: Icons.alternate_email_rounded,
                             enabled: !authState.isLoading,
                             keyboardType: TextInputType.emailAddress,
@@ -165,6 +179,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             label: 'Parola',
                             hintText: '••••••••',
                             controller: _passwordController,
+                            focusNode: _passwordFocusNode,
                             prefixIcon: Icons.lock_outline_rounded,
                             obscureText: _obscurePassword,
                             enabled: !authState.isLoading,
