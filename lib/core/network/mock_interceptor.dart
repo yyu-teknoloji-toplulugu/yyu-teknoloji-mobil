@@ -15,9 +15,9 @@ class MockInterceptor extends Interceptor {
     'GET /auth/me': 'assets/mock/user_me.json',
     'GET /events': 'assets/mock/events.json',
     'GET /me/registrations': 'assets/mock/event_registrations.json',
-    'GET /blog': 'assets/mock/blog_posts.json',
+    'GET /blog/posts': 'assets/mock/blog_posts.json',
     'GET /announcements': 'assets/mock/announcements.json',
-    'GET /notifications': 'assets/mock/notifications.json',
+    'GET /me/notifications': 'assets/mock/notifications.json',
   };
 
   @override
