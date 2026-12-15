@@ -1,149 +1,119 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../features/blog/presentation/screens/article_detail_screen.dart';
-import '../../features/blog/presentation/screens/blog_screen.dart';
-import '../../features/events/presentation/screens/event_detail_screen.dart';
-import '../../features/events/presentation/screens/event_qr_ticket_screen.dart';
-import '../../features/events/presentation/screens/events_screen.dart';
-import '../../features/home/presentation/screens/home_screen.dart';
-import '../../features/notifications/presentation/screens/notifications_screen.dart';
-import '../../features/profile/presentation/screens/member_qr_card_screen.dart';
-import '../../features/profile/presentation/screens/profile_screen.dart';
-import '../theme/app_colors.dart';
+import '../../shared/widgets/app_scaffold.dart';
+import 'route_names.dart';
 
-final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+/// Placeholder ekranlar için hafif iskelet widget'ı.
+/// Gerçek modül ekranları ilgili ekip üyeleri tarafından geliştirilecektir.
+class _PlaceholderScreen extends StatelessWidget {
+  const _PlaceholderScreen({
+    required this.title,
+    this.showNotificationsAction = false,
+  });
 
-/// docs/design/NAVIGATION.md ile uyumlu 4 sekmeli StatefulShellRoute + detay rotaları.
-final appRouterProvider = Provider<GoRouter>((ref) {
-  return GoRouter(
-    navigatorKey: _rootNavigatorKey,
-    initialLocation: '/home',
-    routes: [
-      StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) {
-          return _AppShellScaffold(navigationShell: navigationShell);
-        },
-        branches: [
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/home',
-                builder: (context, state) => const HomeScreen(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/events',
-                builder: (context, state) => const EventsScreen(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/blog',
-                builder: (context, state) => const BlogScreen(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/profile',
-                builder: (context, state) => const ProfileScreen(),
-              ),
-            ],
-          ),
-        ],
-      ),
-      GoRoute(
-        path: '/events/:id',
-        parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => EventDetailScreen(
-          eventId: state.pathParameters['id']!,
-        ),
-      ),
-      GoRoute(
-        path: '/events/:id/qr-ticket',
-        parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => EventQrTicketScreen(
-          eventId: state.pathParameters['id']!,
-        ),
-      ),
-      GoRoute(
-        path: '/blog/:slug',
-        parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => ArticleDetailScreen(
-          slug: state.pathParameters['slug']!,
-        ),
-      ),
-      GoRoute(
-        path: '/notifications',
-        parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const NotificationsScreen(),
-      ),
-      GoRoute(
-        path: '/profile/qr-card',
-        parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const MemberQrCardScreen(),
-      ),
-    ],
-  );
-});
-
-class _AppShellScaffold extends StatelessWidget {
-  const _AppShellScaffold({required this.navigationShell});
-
-  final StatefulNavigationShell navigationShell;
+  final String title;
+  final bool showNotificationsAction;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: navigationShell,
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          border: const Border(
-            top: BorderSide(color: AppColors.gray200, width: 1),
-          ),
-          boxShadow: AppColors.shadowNav,
-        ),
-        child: NavigationBar(
-          selectedIndex: navigationShell.currentIndex,
-          onDestinationSelected: (index) {
-            navigationShell.goBranch(
-              index,
-              initialLocation: index == navigationShell.currentIndex,
-            );
-          },
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home_rounded),
-              label: 'Ana Akış',
+      appBar: AppBar(
+        title: Text(title),
+        actions: [
+          if (showNotificationsAction)
+            IconButton(
+              icon: const Icon(Icons.notifications_outlined),
+              tooltip: 'Bildirimler',
+              onPressed: () => context.push(RouteNames.notifications),
             ),
-            NavigationDestination(
-              icon: Icon(Icons.calendar_today_outlined),
-              selectedIcon: Icon(Icons.calendar_month_rounded),
-              label: 'Etkinlikler',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.article_outlined),
-              selectedIcon: Icon(Icons.article_rounded),
-              label: 'Blog/Makaleler',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.person_outline_rounded),
-              selectedIcon: Icon(Icons.person_rounded),
-              label: 'Profil',
-            ),
-          ],
+        ],
+      ),
+      body: Center(
+        child: Text(
+          title,
+          style: Theme.of(context).textTheme.titleMedium,
         ),
       ),
     );
   }
 }
+
+final appRouterProvider = Provider<GoRouter>((ref) {
+  return GoRouter(
+    initialLocation: RouteNames.home,
+    routes: [
+      // Auth rotaları
+      GoRoute(
+        path: RouteNames.splash,
+        builder: (context, state) =>
+            const _PlaceholderScreen(title: 'Splash'),
+      ),
+      GoRoute(
+        path: RouteNames.login,
+        builder: (context, state) =>
+            const _PlaceholderScreen(title: 'Giriş Yap'),
+      ),
+      GoRoute(
+        path: RouteNames.register,
+        builder: (context, state) =>
+            const _PlaceholderScreen(title: 'Kayıt Ol'),
+      ),
+
+      // Bildirimler (ayrı route)
+      GoRoute(
+        path: RouteNames.notifications,
+        builder: (context, state) =>
+            const _PlaceholderScreen(title: 'Bildirimler'),
+      ),
+
+      // 4 sekmeli Bottom Navigation ShellRoute
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return AppScaffold(navigationShell: navigationShell);
+        },
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: RouteNames.home,
+                builder: (context, state) => const _PlaceholderScreen(
+                  title: 'Ana Akış',
+                  showNotificationsAction: true,
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: RouteNames.events,
+                builder: (context, state) =>
+                    const _PlaceholderScreen(title: 'Etkinlikler'),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: RouteNames.blog,
+                builder: (context, state) =>
+                    const _PlaceholderScreen(title: 'Blog/Haberler'),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: RouteNames.profile,
+                builder: (context, state) =>
+                    const _PlaceholderScreen(title: 'Profil'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+});

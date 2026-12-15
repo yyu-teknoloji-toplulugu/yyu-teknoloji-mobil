@@ -36,16 +36,33 @@ Van Yüzüncü Yıl Üniversitesi (YYÜ) Teknoloji Topluluğu üyelerinin ve kam
 - **Branch Stratejisi:** `main` branch'ine doğrudan push yapmak yasaktır. Her görev için `feat/<modul-adi>` veya `fix/<hata-adi>` branch'i açılır.
 - **Pull Request & Onay:** Her PR açıklamasında ilgili görev `Closes #<issue_no>` ile bağlanır ve `.github/CODEOWNERS` gereği `@barissomeroglu10` onayından geçer.
 
-## 4. Hızlı Başlangıç
+## 4. Hızlı Başlangıç ve Ortam Yapılandırması
 
 ```bash
-# 1. Ortam dosyasını kopyalayın (.env kesinlikle commit edilmez)
+# 1. Ortam dosyasını şablondan kopyalayın (.env kesinlikle commit edilmez)
 cp .env.example .env
+# Windows PowerShell için:
+# copy .env.example .env
 
-# 2. Bağımlılıkları yükleyin ve analiz çalıştırın
+# 2. Bağımlılıkları yükleyin, analiz ve testleri çalıştırın
 flutter pub get
 flutter analyze
 flutter test
 ```
+
+### Ortam Değişkenleri (`.env` ve `--dart-define`)
+- Ortam yapılandırması `lib/core/config/env_config.dart` üzerinden `flutter_dotenv` (`.env`) ve derleme anı `--dart-define` parametreleriyle yönetilir (`--dart-define` değerleri `.env` değerlerini ezer).
+- Kaynak kod içine hiçbir API adresi, anahtar veya Firebase yapılandırması sabitlenmez; yalnızca `.env.example` commit edilir.
+- Farklı bir ortamla çalıştırmak için:
+
+```bash
+flutter run --dart-define=APP_ENV=staging --dart-define=API_BASE_URL=https://staging-api.ornek-alan-adi.edu.tr/api/v1 --dart-define=ENABLE_MOCK_API=false
+```
+
+### CI/CD Pipeline (GitHub Actions)
+- `.github/workflows/flutter-ci.yml` her `main` push'unda ve `main` hedefli Pull Request'te otomatik olarak çalışır:
+  1. **Güvenlik ve Şablon Kontrolü:** `.env`, `google-services.json`, `GoogleService-Info.plist`, `key.properties` ve imzalama anahtarlarının Git'te takip edilmediğini; `.env.example` içinde zorunlu anahtarların tanımlı olduğunu doğrular.
+  2. **Analiz ve Test:** CI içinde `.env.example`'dan geçici `.env` üretir; `flutter pub get`, `flutter analyze` ve `flutter test --coverage` adımlarını çalıştırır.
+  3. **Android Debug Build:** `flutter build apk --debug` ile Android derleme ve `.env` asset paketlemesini doğrular.
 
 Detaylı güvenlik ve kodlama kuralları için [`.antigravityrules`](.antigravityrules), başlangıç rehberi için [`EKIP-BASLANGIC-REHBERI.txt`](EKIP-BASLANGIC-REHBERI.txt) ve proje tanımı için [`yyu-teknoloji-mobil.txt`](yyu-teknoloji-mobil.txt) dosyalarını inceleyin.

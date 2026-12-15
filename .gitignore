@@ -22,6 +22,7 @@ node_modules/
 
 # Derleme ve platform çıktıları
 build/
+coverage/
 dist/
 .next/
 ios/Pods/
