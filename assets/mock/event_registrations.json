@@ -1,0 +1,19 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "reg_mock_1",
+      "qrToken": "0123456789abcdef0123456789abcdef0123456789abcdef",
+      "qrPayload": "YYU-EVT:550e8400-e29b-41d4-a716-446655440000:0123456789abcdef0123456789abcdef0123456789abcdef",
+      "status": "REGISTERED",
+      "checkedInAt": null,
+      "createdAt": "2026-05-01T09:00:00.000Z",
+      "event": {
+        "id": "550e8400-e29b-41d4-a716-446655440000",
+        "title": "Flutter ile Mobil Uygulama Geliştirme",
+        "slug": "flutter-ile-mobil-uygulama-gelistirme",
+        "status": "PUBLISHED"
+      }
+    }
+  ]
+}

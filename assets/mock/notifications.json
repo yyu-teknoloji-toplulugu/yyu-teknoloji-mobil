@@ -1,0 +1,14 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "notif_mock_1",
+      "title": "Yeni Etkinlik Yayınlandı",
+      "body": "Flutter ile Mobil Uygulama Geliştirme etkinliği için kayıtlar açıldı.",
+      "type": "EVENT",
+      "targetId": "550e8400-e29b-41d4-a716-446655440000",
+      "isRead": false,
+      "createdAt": "2026-05-01T10:00:00.000Z"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "ann_mock_1",
+      "title": "Bahar Dönemi Genel Kurul Toplantısı",
+      "slug": "bahar-donemi-genel-kurul-toplantisi",
+      "content": "Tüm üyelerimizin katılımı beklenmektedir.",
+      "isPinned": true,
+      "publishedAt": "2026-03-20T08:00:00.000Z",
+      "author": {
+        "id": "usr_mock_3",
+        "fullName": "Mehmet Demir"
+      }
+    }
+  ]
+}

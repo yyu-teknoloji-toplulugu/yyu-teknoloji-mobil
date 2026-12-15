@@ -3,6 +3,12 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yyu_teknoloji_mobil/app.dart';
+import 'package:yyu_teknoloji_mobil/core/session/session_notifier.dart';
+
+class _AuthenticatedSessionNotifier extends SessionNotifier {
+  @override
+  SessionStatus build() => SessionStatus.authenticated;
+}
 
 void main() {
   setUpAll(() {
@@ -19,8 +25,11 @@ API_TIMEOUT_MS=15000
   testWidgets('Uygulama başlangıcı ve 4 sekmeli alt navigasyon çalışır',
       (tester) async {
     await tester.pumpWidget(
-      const ProviderScope(
-        child: YyuTeknolojiApp(),
+      ProviderScope(
+        overrides: [
+          sessionProvider.overrideWith(_AuthenticatedSessionNotifier.new),
+        ],
+        child: const YyuTeknolojiApp(),
       ),
     );
     await tester.pumpAndSettle();
@@ -48,8 +57,11 @@ API_TIMEOUT_MS=15000
   testWidgets('Ana Akış üzerinden Bildirimler routeuna gidilebilir',
       (tester) async {
     await tester.pumpWidget(
-      const ProviderScope(
-        child: YyuTeknolojiApp(),
+      ProviderScope(
+        overrides: [
+          sessionProvider.overrideWith(_AuthenticatedSessionNotifier.new),
+        ],
+        child: const YyuTeknolojiApp(),
       ),
     );
     await tester.pumpAndSettle();
