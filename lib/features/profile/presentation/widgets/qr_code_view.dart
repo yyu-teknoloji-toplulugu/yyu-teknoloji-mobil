@@ -6,8 +6,8 @@
 // ÖĞRENME NOTU:
 // 1. Ortak `pubspec.yaml` dosyasını değiştirip ekip arkadaşlarımızın PR'larıyla
 //    çakışma yaratmamak için ISO/IEC 18004 standardında (Byte-Mode, Level L,
-//    Reed-Solomon hata düzeltmeli) gerçek, kamera ile okunabilir QR matrisini
-//    saf Dart + `CustomPainter` ile çiziyoruz.
+//    Reed-Solomon hata düzeltmeli) gerçek, telefon kamerasıyla okunabilir QR
+//    matrisini saf Dart + `CustomPainter` ile çiziyoruz.
 // 2. `.antigravityrules` Bölüm 2 gereği `QrTokenSecurity.isValidCryptographicToken`
 //    kontrolünden geçmeyen (ör. sıralı `user_id` içeren) hiçbir değer QR'a dönüştürülmez!
 
@@ -16,6 +16,7 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/member_profile.dart';
+import 'digital_member_qr_card.dart';
 
 /// Yalnızca kriptografik `qr_token` kabul eden yüksek kontrastlı QR görünümü.
 class SecureQrCodeView extends StatelessWidget {
@@ -39,9 +40,9 @@ class SecureQrCodeView extends StatelessWidget {
         height: size,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: const Color(0xFFFEE2E2),
+            color: ProfilePalette.errorSurface,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFFCA5A5)),
+            border: Border.all(color: ProfilePalette.errorBorder),
           ),
           child: const Padding(
             padding: EdgeInsets.all(6),
@@ -52,7 +53,7 @@ class SecureQrCodeView extends StatelessWidget {
                 children: [
                   Icon(
                     Icons.shield_outlined,
-                    color: Color(0xFFDC2626),
+                    color: ProfilePalette.error,
                     size: 22,
                   ),
                   SizedBox(height: 4),
@@ -62,7 +63,7 @@ class SecureQrCodeView extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFFB91C1C),
+                      color: ProfilePalette.errorDark,
                     ),
                   ),
                 ],
@@ -97,14 +98,14 @@ class _QrMatrixPainter extends CustomPainter {
     if (moduleCount == 0) return;
 
     // Beyaz zemin (yüksek kontrastlı tarama için)
-    final bgPaint = Paint()..color = const Color(0xFFFFFFFF);
+    final bgPaint = Paint()..color = ProfilePalette.white;
     canvas.drawRect(Offset.zero & size, bgPaint);
 
     // 2 modüllük sessiz bölge (quiet zone)
     final totalUnits = moduleCount + 4;
     final cellSize = size.width / totalUnits;
     final darkPaint = Paint()
-      ..color = const Color(0xFF071426)
+      ..color = ProfilePalette.navy950
       ..style = PaintingStyle.fill;
 
     for (var r = 0; r < moduleCount; r++) {
@@ -113,7 +114,7 @@ class _QrMatrixPainter extends CustomPainter {
           final rect = Rect.fromLTWH(
             (c + 2) * cellSize,
             (r + 2) * cellSize,
-            cellSize + 0.25, // Mikro boşlukları kapatmak için hafif örtüşme
+            cellSize + 0.25,
             cellSize + 0.25,
           );
           canvas.drawRect(rect, darkPaint);
@@ -130,7 +131,6 @@ class _QrMatrixPainter extends CustomPainter {
 
 /// ISO/IEC 18004 Byte-Mode (Level L, Version 1–6) standart QR matris üreticisi.
 abstract final class IsoQrMatrixGenerator {
-  // Version 1..6 için Level L parametreleri: (sürüm, veri byte, blok başına EC byte, blok sayısı, hizalama merkezi)
   static const List<_QrVersionSpec> _specs = [
     _QrVersionSpec(version: 1, dataCodewords: 19, ecPerBlock: 7, blocks: 1),
     _QrVersionSpec(
@@ -173,7 +173,6 @@ abstract final class IsoQrMatrixGenerator {
   /// Verilen UTF-8 metni kare `bool` matrisine (`true` = koyu modül) dönüştürür.
   static List<List<bool>> encode(String payload) {
     final utf8Bytes = utf8.encode(payload);
-    // Byte modunda 4 bit mod + 8 bit uzunluk + veri + 4 bit sonlandırıcı = byte + 2 codeword
     final spec = _specs.firstWhere(
       (s) => utf8Bytes.length + 2 <= s.dataCodewords,
       orElse: () => _specs.last,
@@ -222,7 +221,7 @@ abstract final class IsoQrMatrixGenerator {
       }
     }
 
-    // Sabit koyu modül ve format bilgi alanlarını rezerve et
+    // Sabit koyu modül (4*V + 9, 8) ve format bilgi alanlarını rezerve et
     modules[size - 8][8] = true;
     reserved[size - 8][8] = true;
     _reserveFormatAreas(reserved, size);
@@ -230,7 +229,7 @@ abstract final class IsoQrMatrixGenerator {
     // Veri bitlerini zikzak sırasıyla yerleştir ve Mask 0 ((r + c) % 2 == 0) uygula
     _placeDataBits(modules, reserved, finalCodewords, size);
 
-    // Level L (01) + Mask 0 (000) -> BCH(15,5) maskeli format sabiti: 0x77C4
+    // Level L (01) + Mask 0 (000) -> BCH(15,5) XOR 0x5412 maskeli format sabiti: 0x77C4
     _writeFormatBits(modules, size, 0x77C4);
 
     return modules;
@@ -440,6 +439,7 @@ abstract final class IsoQrMatrixGenerator {
     }
   }
 
+  /// ISO/IEC 18004 Figure 25 format bit yerleşimi (`bit(0)` = LSB, `bit(14)` = MSB).
   static void _writeFormatBits(
     List<List<bool>> modules,
     int size,
@@ -447,20 +447,22 @@ abstract final class IsoQrMatrixGenerator {
   ) {
     bool bit(int i) => ((formatBits >> i) & 1) == 1;
 
+    // 1. Kopya: Sol üst Finder çevresi ((0,8) = LSB ... (8,0) = MSB)
     for (var i = 0; i <= 5; i++) {
-      modules[8][i] = bit(i);
+      modules[i][8] = bit(i);
     }
-    modules[8][7] = bit(6);
+    modules[7][8] = bit(6); // (6,8) yatay zamanlama çizgisidir, atlanır
     modules[8][8] = bit(7);
-    modules[7][8] = bit(8);
-    for (var i = 9; i < 15; i++) {
-      modules[14 - i][8] = bit(i);
+    modules[8][7] = bit(8); // (8,6) dikey zamanlama çizgisidir, atlanır
+    for (var i = 9; i <= 14; i++) {
+      modules[8][14 - i] = bit(i);
     }
 
-    for (var i = 0; i < 8; i++) {
+    // 2. Kopya: Sağ üst yatay ((8, size-1) = LSB .. bit 7) + Sol alt dikey (bit 8 .. (size-1, 8) = MSB)
+    for (var i = 0; i <= 7; i++) {
       modules[8][size - 1 - i] = bit(i);
     }
-    for (var i = 8; i < 15; i++) {
+    for (var i = 8; i <= 14; i++) {
       modules[size - 15 + i][8] = bit(i);
     }
   }

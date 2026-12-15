@@ -79,11 +79,18 @@ class ProfileScreen extends ConsumerWidget {
       ),
       body: profileAsync.when(
         loading: () => const LoadingView(message: 'Profil yükleniyor...'),
-        error: (error, _) => ErrorView(
-          message: error.toString(),
-          onRetry: () =>
-              ref.read(profileControllerProvider.notifier).refreshProfile(),
-        ),
+        error: (error, _) {
+          final isUnauthorized =
+              error is ProfileException && error.isUnauthorized;
+          return ErrorView(
+            message: error.toString(),
+            onRetry: isUnauthorized
+                ? () => context.go(RouteNames.login)
+                : () => ref
+                      .read(profileControllerProvider.notifier)
+                      .refreshProfile(),
+          );
+        },
         data: (member) {
           final activeTickets = member.activeRegistrations;
           final attendedEvents = member.attendedHistory;

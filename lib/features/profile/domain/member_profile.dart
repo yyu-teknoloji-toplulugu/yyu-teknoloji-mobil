@@ -145,9 +145,12 @@ abstract final class QrTokenSecurity {
 
 /// Kullanıcıya gösterilebilecek güvenli profil hatası.
 class ProfileException implements Exception {
-  const ProfileException(this.message);
+  const ProfileException(this.message, {this.isUnauthorized = false});
 
   final String message;
+
+  /// `401 Unauthorized` durumunda `true` olur; kullanıcı giriş ekranına yönlendirilir.
+  final bool isUnauthorized;
 
   @override
   String toString() => message;

@@ -4,10 +4,12 @@
 // ============================================================================
 //
 // ÖĞRENME NOTU:
-// Tıpkı Auth modülünde olduğu gibi `ENABLE_MOCK_API=true` iken sahte veriyle
-// (`MockProfileRepository`) çalışırız; gerçek API açıldığında merkezi `DioClient`
-// üzerinden `/auth/me` ve `/me/registrations` uç noktalarını okuyan
-// `RemoteProfileRepository` devreye girer.
+// 1. `ENABLE_MOCK_API=true` iken `MockProfileRepository` çalışır.
+// 2. `ENABLE_MOCK_API=false` iken `RemoteProfileRepository` merkezi `DioClient`
+//    üzerinden `/auth/me` ve `/me/registrations` uç noktalarını okur.
+// 3. `.antigravityrules` Bölüm 2 gereği:
+//    - `401 Unauthorized` alınırsa şifreli kasadaki token'lar temizlenir.
+//    - Çıkış yapıldığında cihazın FCM push token'ı sunucudan pasifleştirilir.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -166,6 +168,10 @@ class RemoteProfileRepository implements ProfileRepository {
         isActive: (userData['isActive'] as bool?) ?? true,
         attendances: attendances,
       );
+    } on UnauthorizedException catch (e) {
+      // `.antigravityrules` Bölüm 2: 401 durumunda SecureStorage temizlenmelidir.
+      await _sessionCleaner.clearTokens();
+      throw ProfileException(e.message, isUnauthorized: true);
     } on AppException catch (e) {
       throw ProfileException(e.message);
     } catch (_) {
@@ -176,7 +182,15 @@ class RemoteProfileRepository implements ProfileRepository {
   }
 
   @override
-  Future<void> clearSessionTokens() => _sessionCleaner.clearTokens();
+  Future<void> clearSessionTokens() async {
+    try {
+      // `.antigravityrules` Bölüm 2: Çıkışta cihaz FCM push token'ı pasifleştirilir.
+      await _dioClient.delete<void>('/me/device-tokens');
+    } catch (_) {
+      // Ağ hatası olsa dahi cihazdaki yerel JWT token'ları mutlaka silinir.
+    }
+    await _sessionCleaner.clearTokens();
+  }
 
   EventAttendanceItem _parseAttendanceItem(Map<String, dynamic> json) {
     final eventMap = json['event'] is Map<String, dynamic>

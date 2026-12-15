@@ -11,6 +11,7 @@
 // 3. Ham `qr_token` ekrana açık metin olarak basılmaz; yalnızca maskelenmiş
 //    doğrulama kodu (`YYU-••••-XXXX`) gösterilir.
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -34,6 +35,7 @@ class MemberQrCardScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: ProfilePalette.navy950,
         foregroundColor: ProfilePalette.white,
+        systemOverlayStyle: SystemUiOverlayStyle.light,
         elevation: 0,
         title: const Text(
           'Dijital Üye Kimlik Kartı',

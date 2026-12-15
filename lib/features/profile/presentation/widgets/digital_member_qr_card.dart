@@ -44,6 +44,8 @@ abstract final class ProfilePalette {
   static const Color successBorder = Color(0xFFA7E6D1);
 
   static const Color error = Color(0xFFDC2626);
+  static const Color errorDark = Color(0xFFB91C1C);
+  static const Color errorBorder = Color(0xFFFCA5A5);
   static const Color errorSurface = Color(0xFFFEE2E2);
 }
 

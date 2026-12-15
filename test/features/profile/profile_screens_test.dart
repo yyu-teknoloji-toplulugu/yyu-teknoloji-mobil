@@ -14,15 +14,21 @@ import 'package:yyu_teknoloji_mobil/features/profile/presentation/screens/member
 import 'package:yyu_teknoloji_mobil/features/profile/presentation/screens/profile_screen.dart';
 import 'package:yyu_teknoloji_mobil/features/profile/presentation/widgets/qr_code_view.dart';
 
-/// Testlerde kullanılan sahte profil deposu (oturum temizleme çağrısını da izler).
+/// Testlerde kullanılan sahte profil deposu (oturum temizleme ve hata durumunu izler).
 class FakeProfileRepository implements ProfileRepository {
-  FakeProfileRepository(this._profile);
+  FakeProfileRepository(this._profile, {this.errorToThrow});
 
   final MemberProfile _profile;
+  final ProfileException? errorToThrow;
   bool sessionCleared = false;
 
   @override
-  Future<MemberProfile> fetchMemberProfile() async => _profile;
+  Future<MemberProfile> fetchMemberProfile() async {
+    if (errorToThrow != null) {
+      throw errorToThrow!;
+    }
+    return _profile;
+  }
 
   @override
   Future<void> clearSessionTokens() async {
@@ -120,20 +126,26 @@ void main() {
       expect(QrTokenSecurity.formatMaskedCode(validToken), 'YYU-••••-8F9C');
     });
 
-    test(
-      'IsoQrMatrixGenerator standart finder pattern içeren kare matris üretir',
-      () {
-        final matrix = IsoQrMatrixGenerator.encode(
-          'YYU-MBR:7f9c2e4a8b1d6f30e5a9c4b2d8e17a63f0c59b4e2d1a8f9c',
-        );
-        expect(matrix.length, 33); // Version 4 -> 33x33
-        expect(matrix.first.length, 33);
-        // Sol üst, sağ üst ve sol alt finder köşe modülleri koyu (true) olmalı
-        expect(matrix[0][0], isTrue);
-        expect(matrix[0][matrix.length - 1], isTrue);
-        expect(matrix[matrix.length - 1][0], isTrue);
-      },
-    );
+    test('IsoQrMatrixGenerator ISO/IEC 18004 finder ve format bitlerini doğru yerleştirir', () {
+      final matrix = IsoQrMatrixGenerator.encode(
+        'YYU-MBR:7f9c2e4a8b1d6f30e5a9c4b2d8e17a63f0c59b4e2d1a8f9c',
+      );
+      final size = matrix.length;
+      expect(size, 33); // Version 4 -> 33x33
+      expect(matrix.first.length, 33);
+
+      // Sol üst, sağ üst ve sol alt finder köşe modülleri koyu (true) olmalı
+      expect(matrix[0][0], isTrue);
+      expect(matrix[0][size - 1], isTrue);
+      expect(matrix[size - 1][0], isTrue);
+
+      // Format sabiti 0x77C4 (Level L + Mask 0): LSB bit(0)=false, MSB bit(14)=true
+      // Her iki kopya da simetrik ve birebir aynı olmalı:
+      expect(matrix[0][8], isFalse); // Copy 1 LSB
+      expect(matrix[8][size - 1], isFalse); // Copy 2 LSB
+      expect(matrix[8][0], isTrue); // Copy 1 MSB
+      expect(matrix[size - 1][8], isTrue); // Copy 2 MSB
+    });
   });
 
   group('ProfileScreen ve MemberQrCardScreen widget testleri', () {
@@ -150,7 +162,6 @@ void main() {
         await tester.pumpWidget(_buildProfileTestApp(repo));
         await tester.pumpAndSettle();
 
-        // Üye bilgileri ve katılım geçmişi ekranda yer almalı
         expect(find.text('AD'), findsOneWidget);
         expect(find.text('Ahmet Can Doğmaz'), findsAtLeastNWidgets(1));
         expect(
@@ -162,7 +173,6 @@ void main() {
           findsOneWidget,
         );
 
-        // Dijital QR karta dokununca tam ekran kart açılmalı
         await tester.tap(find.byKey(const Key('profile_digital_qr_card')));
         await tester.pumpAndSettle();
 
@@ -190,6 +200,30 @@ void main() {
         expect(find.text('Geçersiz QR Anahtarı'), findsOneWidget);
       },
     );
+
+    testWidgets('401 oturum sona erme hatasında Giriş ekranına yönlendirir', (
+      tester,
+    ) async {
+      final unauthorizedRepo = FakeProfileRepository(
+        _sampleProfile(),
+        errorToThrow: const ProfileException(
+          'Oturumunuz sona erdi. Lütfen tekrar giriş yapın.',
+          isUnauthorized: true,
+        ),
+      );
+
+      await tester.pumpWidget(_buildProfileTestApp(unauthorizedRepo));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Oturumunuz sona erdi. Lütfen tekrar giriş yapın.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Tekrar Dene'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('LOGIN_ROUTE'), findsOneWidget);
+    });
 
     testWidgets(
       'Oturumu Kapat onaylandığında tokenları siler ve Logine gider',
