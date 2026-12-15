@@ -1,0 +1,2023 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YYÜ Teknoloji Topluluğu — Mobil UI/UX Design System & Önizleme (Issue #4)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Brand — Kurumsal Lacivert */
+      --navy-950: #071426;
+      --navy-900: #0B1F3A;
+      --navy-800: #132E54;
+      --navy-700: #1E4175;
+      --navy-100: #E6EDF7;
+      --navy-50: #F2F6FC;
+
+      /* Brand — Elektrik Mavisi */
+      --electric-700: #1448CC;
+      --electric-600: #1D5EFF;
+      --electric-500: #3B76FF;
+      --electric-100: #E8F0FF;
+      --electric-50: #F3F7FF;
+
+      /* Brand — Turkuaz */
+      --turquoise-700: #008694;
+      --turquoise-500: #00B8C9;
+      --turquoise-400: #22D3E6;
+      --turquoise-100: #E0F9FC;
+      --turquoise-50: #F0FCFD;
+
+      /* Neutral — Beyaz & Açık Gri */
+      --white: #FFFFFF;
+      --gray-50: #F6F8FB;
+      --gray-100: #EDF1F7;
+      --gray-200: #DCE3EE;
+      --gray-300: #C2CDDD;
+      --gray-400: #8B99AE;
+      --gray-600: #4E5D75;
+      --gray-900: #0F172A;
+
+      /* Semantic */
+      --success-main: #0F9D76;
+      --success-text: #0B7A5C;
+      --success-surface: #E7F8F2;
+      --success-border: #A7E6D1;
+
+      --warning-main: #D97706;
+      --warning-text: #B45309;
+      --warning-surface: #FEF3C7;
+      --warning-border: #FCD34D;
+
+      --error-main: #DC2626;
+      --error-text: #B91C1C;
+      --error-surface: #FEE2E2;
+      --error-border: #FCA5A5;
+
+      /* Shadows */
+      --shadow-sm: 0 2px 8px rgba(11, 31, 58, 0.06);
+      --shadow-md: 0 6px 20px rgba(11, 31, 58, 0.08);
+      --shadow-nav: 0 -4px 16px rgba(11, 31, 58, 0.06);
+      --shadow-cta: 0 8px 20px rgba(29, 94, 255, 0.24);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-900);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Workspace Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--gray-200);
+      padding: 14px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-bar {
+      width: 4px;
+      height: 28px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, var(--electric-600), var(--turquoise-500));
+    }
+
+    .topbar-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      color: var(--navy-900);
+    }
+
+    .topbar-sub {
+      font-size: 12px;
+      color: var(--gray-600);
+    }
+
+    .mode-tabs {
+      display: flex;
+      background: var(--gray-100);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--gray-600);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .mode-tab.active {
+      background: var(--white);
+      color: var(--electric-600);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-tab:hover:not(.active) {
+      color: var(--navy-900);
+    }
+
+    .page-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* Interactive Prototype Layout */
+    .proto-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .proto-layout { grid-template-columns: 1fr; }
+    }
+
+    .sidebar-panel {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 84px;
+    }
+
+    .panel-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--turquoise-700);
+      margin-bottom: 10px;
+    }
+
+    .screen-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .screen-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--gray-200);
+      background: var(--white);
+      color: var(--navy-900);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: left;
+    }
+
+    .screen-btn span.route-tag {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--gray-400);
+      background: var(--gray-100);
+      padding: 2px 8px;
+      border-radius: 9999px;
+    }
+
+    .screen-btn.active {
+      border-color: var(--electric-600);
+      background: var(--electric-50);
+      color: var(--electric-600);
+    }
+
+    .screen-btn.active span.route-tag {
+      background: var(--electric-100);
+      color: var(--electric-600);
+    }
+
+    .info-note {
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 12.5px;
+      color: var(--gray-600);
+      line-height: 1.55;
+    }
+
+    .info-note strong { color: var(--navy-900); }
+
+    .device-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .device-bezel {
+      padding: 14px;
+      border-radius: 44px;
+      background: var(--navy-950);
+      box-shadow: 0 24px 60px rgba(7, 20, 38, 0.22), 0 0 0 1px rgba(255,255,255,0.08) inset;
+    }
+
+    /* Exact 390x844 Mobile Frame (Figma Reference Size) */
+    .phone-frame {
+      width: 390px;
+      height: 844px;
+      border-radius: 32px;
+      overflow: hidden;
+      background: var(--gray-50);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(11, 31, 58, 0.08);
+    }
+
+    .figma-frame-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .figma-frame-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy-900);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .figma-frame-dim {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--gray-600);
+      background: var(--gray-100);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .figma-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px;
+      justify-content: center;
+    }
+
+    .figma-grid .phone-frame {
+      border-radius: 0;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--gray-200);
+    }
+
+    /* Status Bar */
+    .status-bar {
+      height: 44px;
+      padding: 12px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .status-bar.light { color: var(--white); }
+    .status-bar.dark { color: var(--navy-900); }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .home-indicator-wrap {
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .home-indicator {
+      width: 134px;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.22);
+    }
+
+    .home-indicator.light {
+      background: rgba(255, 255, 255, 0.32);
+    }
+
+    /* Mobile Typography & Wordmarks */
+    .wordmark-auth {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wordmark-auth .accent-line {
+      width: 4px;
+      height: 20px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, var(--electric-600), var(--turquoise-500));
+    }
+
+    .wordmark-auth span {
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      color: var(--navy-900);
+    }
+
+    /* Screen 1: Splash */
+    .screen-splash {
+      height: 100%;
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 55%, var(--navy-800) 100%);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      color: var(--white);
+      overflow: hidden;
+    }
+
+    .splash-glow-1 {
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(29, 94, 255, 0.28) 0%, rgba(29, 94, 255, 0) 70%);
+      top: -60px;
+      right: -70px;
+      pointer-events: none;
+    }
+
+    .splash-glow-2 {
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 184, 201, 0.22) 0%, rgba(0, 184, 201, 0) 70%);
+      bottom: 60px;
+      left: -80px;
+      pointer-events: none;
+    }
+
+    .splash-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 28px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .splash-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--turquoise-400);
+      margin-bottom: 12px;
+    }
+
+    .splash-title {
+      font-size: 31px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.5px;
+      color: var(--white);
+    }
+
+    .splash-title-sub {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: 2.4px;
+      color: var(--electric-100);
+      margin-top: 4px;
+    }
+
+    .splash-divider {
+      width: 56px;
+      height: 3px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, var(--electric-600), var(--turquoise-400));
+      margin: 20px auto 16px;
+    }
+
+    .splash-tagline {
+      font-size: 14px;
+      color: var(--gray-300);
+      max-width: 260px;
+    }
+
+    .splash-footer {
+      padding: 0 24px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 2.5px solid rgba(34, 211, 230, 0.22);
+      border-top-color: var(--turquoise-400);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .splash-status {
+      font-size: 12px;
+      color: var(--gray-400);
+    }
+
+    .splash-version {
+      font-size: 11px;
+      color: rgba(194, 205, 221, 0.55);
+      margin-top: 4px;
+    }
+
+    /* Mobile UI Buttons */
+    .m-btn {
+      width: 100%;
+      height: 52px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.16s ease;
+    }
+
+    .m-btn-primary {
+      background: var(--electric-600);
+      color: var(--white);
+      box-shadow: var(--shadow-cta);
+    }
+
+    .m-btn-primary:hover { background: var(--electric-700); }
+
+    .m-btn-secondary {
+      background: var(--navy-900);
+      color: var(--white);
+    }
+
+    .m-btn-turquoise {
+      background: var(--turquoise-100);
+      color: var(--turquoise-700);
+      border: 1px solid var(--turquoise-500);
+    }
+
+    .m-btn-outlined {
+      background: var(--white);
+      color: var(--navy-900);
+      border: 1.5px solid var(--gray-200);
+    }
+
+    .m-btn-ghost {
+      background: transparent;
+      color: var(--electric-600);
+      height: 44px;
+      width: auto;
+      padding: 0 12px;
+    }
+
+    .m-btn:disabled {
+      background: var(--gray-200);
+      color: var(--gray-400);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* Screen 2: Onboarding */
+    .screen-light {
+      height: 100%;
+      background: var(--gray-50);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .onb-header {
+      padding: 10px 20px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .skip-btn {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--gray-600);
+      cursor: pointer;
+      padding: 6px 8px;
+    }
+
+    .onb-body {
+      flex: 1;
+      padding: 12px 20px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .onb-visual {
+      height: 300px;
+      border-radius: 24px;
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      box-shadow: var(--shadow-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .onb-visual.dark-accent {
+      background: linear-gradient(145deg, var(--navy-950), var(--navy-900));
+      border-color: var(--navy-800);
+      color: var(--white);
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      width: fit-content;
+    }
+
+    .pill-turquoise { background: var(--turquoise-100); color: var(--turquoise-700); }
+    .pill-electric { background: var(--electric-100); color: var(--electric-600); }
+    .pill-navy { background: var(--navy-100); color: var(--navy-900); }
+
+    .onb-content {
+      margin-top: 24px;
+      flex: 1;
+    }
+
+    .onb-title {
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.26;
+      letter-spacing: -0.4px;
+      color: var(--navy-900);
+      margin-top: 12px;
+    }
+
+    .onb-desc {
+      font-size: 15px;
+      line-height: 1.52;
+      color: var(--gray-600);
+      margin-top: 10px;
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 20px 0 18px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: var(--gray-300);
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dot.active {
+      width: 26px;
+      background: var(--electric-600);
+    }
+
+    /* Auth Screens (Login & Register) */
+    .auth-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 20px 24px;
+    }
+
+    .auth-top-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .icon-circle-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--gray-200);
+      background: var(--white);
+      color: var(--navy-900);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .auth-heading {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      color: var(--navy-900);
+      line-height: 1.25;
+    }
+
+    .auth-sub {
+      font-size: 14px;
+      color: var(--gray-600);
+      margin-top: 6px;
+      margin-bottom: 20px;
+    }
+
+    .auth-card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--navy-900);
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .m-input, .m-select {
+      width: 100%;
+      height: 50px;
+      border-radius: 12px;
+      border: 1px solid var(--gray-200);
+      background: var(--white);
+      padding: 0 42px 0 40px;
+      font-family: inherit;
+      font-size: 14.5px;
+      color: var(--gray-900);
+      outline: none;
+      transition: all 0.15s ease;
+    }
+
+    .m-input::placeholder { color: var(--gray-400); }
+
+    .m-input:focus, .m-select:focus {
+      border-color: var(--electric-600);
+      border-width: 1.5px;
+      box-shadow: 0 0 0 3px rgba(29, 94, 255, 0.12);
+    }
+
+    .m-input.is-error {
+      border-color: var(--error-main);
+      border-width: 1.5px;
+      background: #FFFBFB;
+    }
+
+    .m-input.is-success {
+      border-color: var(--success-main);
+      border-width: 1.5px;
+    }
+
+    .input-icon-left {
+      position: absolute;
+      left: 13px;
+      color: var(--gray-400);
+      display: flex;
+      pointer-events: none;
+    }
+
+    .input-icon-right {
+      position: absolute;
+      right: 8px;
+      border: none;
+      background: transparent;
+      color: var(--gray-400);
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    .field-error {
+      font-size: 12px;
+      color: var(--error-text);
+      margin-top: 5px;
+      display: none;
+    }
+
+    .field-error.visible { display: block; }
+
+    .status-banner {
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .status-banner.error {
+      background: var(--error-surface);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+    }
+
+    .status-banner.success {
+      background: var(--success-surface);
+      border: 1px solid var(--success-border);
+      color: var(--success-text);
+    }
+
+    .status-banner.info {
+      background: var(--electric-100);
+      border: 1px solid #BFDBFE;
+      color: var(--electric-700);
+    }
+
+    .strength-row {
+      margin-top: 8px;
+    }
+
+    .strength-bars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .strength-bar {
+      height: 4px;
+      border-radius: 9999px;
+      background: var(--gray-200);
+      transition: background 0.2s ease;
+    }
+
+    .strength-text {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--gray-600);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 14px 0 18px;
+      font-size: 12.5px;
+      color: var(--gray-600);
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--electric-600);
+      flex-shrink: 0;
+    }
+
+    .auth-bottom-link {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 13.5px;
+      color: var(--gray-600);
+    }
+
+    .auth-bottom-link button {
+      border: none;
+      background: none;
+      color: var(--electric-600);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-left: 4px;
+    }
+
+    /* App Shell + Bottom Navigation */
+    .app-header {
+      background: var(--white);
+      border-bottom: 1px solid var(--gray-200);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .app-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .m-card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-banner-card {
+      background: linear-gradient(135deg, var(--navy-950), var(--navy-900), var(--navy-800));
+      border-radius: 20px;
+      padding: 18px;
+      color: var(--white);
+    }
+
+    .bottom-nav {
+      height: 68px;
+      background: var(--white);
+      border-top: 1px solid var(--gray-200);
+      box-shadow: var(--shadow-nav);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      padding: 0 6px;
+      flex-shrink: 0;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      color: var(--gray-400);
+      padding: 6px 2px;
+      position: relative;
+    }
+
+    .nav-pill {
+      width: 56px;
+      height: 30px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: all 0.16s ease;
+    }
+
+    .header-notif-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--gray-200);
+      background: var(--gray-50);
+      color: var(--navy-900);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .header-notif-btn:hover {
+      background: var(--electric-50);
+      border-color: var(--electric-500);
+      color: var(--electric-600);
+    }
+
+    .header-notif-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 9999px;
+      background: var(--error-main);
+      color: var(--white);
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid var(--white);
+    }
+
+    .nav-item.active {
+      color: var(--electric-600);
+    }
+
+    .nav-item.active .nav-pill {
+      background: var(--electric-100);
+      color: var(--electric-600);
+    }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .nav-item.active .nav-label {
+      font-weight: 600;
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 1px;
+      right: 7px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 9999px;
+      background: var(--error-main);
+      color: var(--white);
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid var(--white);
+    }
+
+    /* Design System Showcase View */
+    .ds-section {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .ds-section-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--navy-900);
+      margin-bottom: 6px;
+    }
+
+    .ds-section-sub {
+      font-size: 13.5px;
+      color: var(--gray-600);
+      margin-bottom: 20px;
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .swatch-card {
+      border: 1px solid var(--gray-200);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      background: var(--white);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .swatch-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .swatch-color {
+      height: 64px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .swatch-meta {
+      padding: 10px 12px;
+    }
+
+    .swatch-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .swatch-hex {
+      font-size: 11.5px;
+      color: var(--gray-600);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .typo-row {
+      display: grid;
+      grid-template-columns: 200px 1fr 180px;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    @media (max-width: 760px) {
+      .typo-row { grid-template-columns: 1fr; gap: 6px; }
+    }
+
+    .comp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--navy-900);
+      color: var(--white);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-bar"></div>
+      <div>
+        <div class="topbar-title">YYÜ TEKNOLOJİ TOPLULUĞU</div>
+        <div class="topbar-sub">Flutter Mobil Design System & Core Ekranlar (Issue #4 · Inter Font)</div>
+      </div>
+    </div>
+
+    <div class="mode-tabs" role="tablist">
+      <button class="mode-tab active" onclick="switchMode('prototype', this)">İnteraktif Prototip</button>
+      <button class="mode-tab" onclick="switchMode('figma', this)">Figma Frame Grid (390×844)</button>
+      <button class="mode-tab" onclick="switchMode('system', this)">Design System & Bileşenler</button>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <!-- ==================== VIEW 1: INTERACTIVE PROTOTYPE ==================== -->
+    <section id="view-prototype" class="view-section active">
+      <div class="proto-layout">
+        <aside class="sidebar-panel">
+          <div class="panel-label">Ekran Akışı (Issue #4)</div>
+          <div class="screen-list">
+            <button class="screen-btn active" data-screen="splash" onclick="showScreen('splash')">
+              1. Splash Ekranı <span class="route-tag">/splash</span>
+            </button>
+            <button class="screen-btn" data-screen="onboarding" onclick="showScreen('onboarding')">
+              2. Onboarding (3 Slayt) <span class="route-tag">/onboarding</span>
+            </button>
+            <button class="screen-btn" data-screen="login" onclick="showScreen('login')">
+              3. Login (Giriş Yap) <span class="route-tag">/login</span>
+            </button>
+            <button class="screen-btn" data-screen="register" onclick="showScreen('register')">
+              4. Register (Kayıt Ol) <span class="route-tag">/register</span>
+            </button>
+            <button class="screen-btn" data-screen="shell" onclick="showScreen('shell')">
+              5. Bottom Navigation Shell <span class="route-tag">/home</span>
+            </button>
+          </div>
+
+          <div class="info-note" id="proto-tip">
+            <strong>Etkileşimli Önizleme:</strong> Ekran içindeki butonlar, slaytlar, form doğrulamaları, şifre güç göstergesi, <strong>4 sekmeli Bottom Navigation</strong> ve üst çubuktaki <strong>Bildirim ikonu</strong> canlı çalışır.
+          </div>
+        </aside>
+
+        <div class="device-stage">
+          <div class="device-bezel">
+            <div class="phone-frame" id="interactive-phone"></div>
+          </div>
+          <div style="font-size: 12px; color: var(--gray-600);">
+            Referans mobil çerçeve: <strong>390 × 844 px</strong> · Font: <strong>Inter</strong> · Marka: Metin tabanlı <strong>YYÜ TEKNOLOJİ TOPLULUĞU</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: FIGMA FRAME GRID ==================== -->
+    <section id="view-figma" class="view-section">
+      <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px;">
+        <div>
+          <h2 style="font-size: 22px; color: var(--navy-900); font-weight: 700;">Figma Frame Grid — 390 × 844 px</h2>
+          <p style="font-size: 13.5px; color: var(--gray-600); margin-top: 4px;">
+            Tüm çekirdek ekranlar gerçek mobil ölçüsünde (390×844) yan yana listelenir. <strong>html.to.design</strong> eklentisiyle doğrudan düzenlenebilir Figma frame'lerine aktarabilirsiniz.
+          </p>
+        </div>
+      </div>
+      <div class="figma-grid" id="figma-grid-container"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: DESIGN SYSTEM & COMPONENTS ==================== -->
+    <section id="view-system" class="view-section">
+      <div class="ds-section">
+        <h2 class="ds-section-title">1. Renk Paleti (HEX — Tıkla ve Kopyala)</h2>
+        <p class="ds-section-sub">Lacivert, Elektrik Mavisi, Turkuaz, Saf Beyaz ve Açık Gri tonları; tüm ekranlarda tek doğruluk kaynağı.</p>
+        <div id="color-palettes"></div>
+      </div>
+
+      <div class="ds-section">
+        <h2 class="ds-section-title">2. Tipografi Ölçeği (Inter)</h2>
+        <p class="ds-section-sub">Material 3 <code>TextTheme</code> karşılıkları ile mobil okunabilirlik standardı.</p>
+        <div id="typography-list"></div>
+      </div>
+
+      <div class="ds-section">
+        <h2 class="ds-section-title">3. Bileşen Kütüphanesi (Buton, Input, Kart, Durum & Bottom Nav)</h2>
+        <p class="ds-section-sub">Minimum 48dp dokunma hedefi, 12px input/buton radius, 16px kart radius ve güvenli hata mesajı bileşenleri.</p>
+        <div class="comp-grid" id="components-showcase"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Kopyalandı</div>
+
+  <script>
+    // ---------- ICONS (Clean inline SVG, Material/Lucide style, no fake logos) ----------
+    const ICONS = {
+      home: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>`,
+      events: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`,
+      blog: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>`,
+      notifications: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
+      profile: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>`,
+      mail: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>`,
+      lock: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg>`,
+      user: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>`,
+      school: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 10 10-5 10 5-10 5-10-5Z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg>`,
+      eye: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/></svg>`,
+      back: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`,
+      qr: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h6"/></svg>`,
+      alert: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>`
+    };
+
+    // ---------- STATE ----------
+    let currentScreen = 'splash';
+    let onboardingIndex = 0;
+    let activeTab = 'home';
+    let notificationsOpen = false;
+    let loginErrorVisible = false;
+
+    const ONBOARDING_SLIDES = [
+      {
+        badge: 'ETKİNLİK & QR BİLET',
+        badgeClass: 'pill-turquoise',
+        title: 'Tek Tıkla Katıl, QR Biletinle Giriş Yap',
+        desc: 'Hackathon, eğitim ve buluşmalara anında başvur; kriptografik QR biletini etkinlik kapısında hızlıca okut.',
+        visual: `
+          <div class="onb-visual dark-accent">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+              <span class="pill-badge" style="background:rgba(34,211,230,0.16); color:#22D3E6;">YAKLAŞAN ETKİNLİK</span>
+              <span style="font-size:11px; color:#C2CDDD;">24 Ekim · 14:00</span>
+            </div>
+            <div style="font-size:18px; font-weight:700; color:#FFFFFF; line-height:1.3;">YYÜ Flutter & Yapay Zeka Atölyesi</div>
+            <div style="font-size:12.5px; color:#8B99AE; margin-top:4px;">Mühendislik Fakültesi · Konferans Salonu</div>
+            <div style="margin-top:18px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12); border-radius:14px; padding:14px; display:flex; align-items:center; justify-content:space-between;">
+              <div>
+                <div style="font-size:11px; color:#22D3E6; font-weight:600;">KAYIT ONAYLANDI</div>
+                <div style="font-size:13px; color:#FFFFFF; font-weight:600; margin-top:2px;">Kriptografik QR Bilet Hazır</div>
+              </div>
+              <div style="width:46px; height:46px; border-radius:10px; background:#FFFFFF; color:#0B1F3A; display:flex; align-items:center; justify-content:center;">${ICONS.qr}</div>
+            </div>
+          </div>`
+      },
+      {
+        badge: 'BLOG & TEKNİK MAKALELER',
+        badgeClass: 'pill-electric',
+        title: 'Kampüsten Teknoloji ve Yazılım İçerikleri',
+        desc: 'Topluluk yazarlarının hazırladığı güncel teknik makaleleri, rehberleri ve duyuruları kategorilere göre keşfet.',
+        visual: `
+          <div class="onb-visual">
+            <div style="display:flex; gap:8px; margin-bottom:14px;">
+              <span class="pill-badge pill-electric">Flutter</span>
+              <span class="pill-badge pill-turquoise">Siber Güvenlik</span>
+              <span class="pill-badge pill-navy">Yapay Zeka</span>
+            </div>
+            <div style="background:#F6F8FB; border:1px solid #DCE3EE; border-radius:14px; padding:14px; margin-bottom:10px;">
+              <div style="font-size:11px; color:#1D5EFF; font-weight:700;">TEKNİK MAKALE · 5 DK OKUMA</div>
+              <div style="font-size:15px; font-weight:700; color:#0B1F3A; margin-top:4px;">Flutter ile Clean Architecture ve Güvenli Oturum</div>
+              <div style="font-size:12px; color:#4E5D75; margin-top:4px;">Feature-first klasör yapısı ve Riverpod ile sürdürülebilir mobil mimari...</div>
+            </div>
+            <div style="background:#FFFFFF; border:1px solid #DCE3EE; border-radius:14px; padding:12px; display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-size:13px; font-weight:600; color:#0B1F3A;">YYÜ Hackathon 2026 Duyurusu</div>
+                <div style="font-size:11.5px; color:#8B99AE;">Duyuru · 2 saat önce</div>
+              </div>
+              <span style="color:#1D5EFF; font-size:12px; font-weight:700;">Oku →</span>
+            </div>
+          </div>`
+      },
+      {
+        badge: 'ANLIK BİLDİRİMLER & PROFİL',
+        badgeClass: 'pill-navy',
+        title: 'Hiçbir Fırsatı Kaçırma',
+        desc: 'Yeni etkinlikler, başvuru sonuçları ve duyurular anında cebine gelsin; dijital üye kartın her zaman yanında olsun.',
+        visual: `
+          <div class="onb-visual">
+            <div style="background:#E8F0FF; border:1px solid #BFDBFE; border-radius:14px; padding:14px; margin-bottom:12px; display:flex; gap:12px; align-items:flex-start;">
+              <div style="width:36px; height:36px; border-radius:10px; background:#1D5EFF; color:#FFFFFF; display:flex; align-items:center; justify-content:center; flex-shrink:0;">${ICONS.notifications}</div>
+              <div>
+                <div style="font-size:13px; font-weight:700; color:#0B1F3A;">Yeni Etkinlik Yayında!</div>
+                <div style="font-size:12px; color:#4E5D75; margin-top:2px;">Mobil Geliştirme Sprint Buluşması kayıtları açıldı.</div>
+              </div>
+            </div>
+            <div style="background:linear-gradient(135deg,#0B1F3A,#132E54); border-radius:16px; padding:16px; color:#FFFFFF; display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-size:10px; letter-spacing:1.2px; color:#22D3E6; font-weight:700;">DİJİTAL ÜYE KARTI</div>
+                <div style="font-size:15px; font-weight:700; margin-top:4px;">YYÜ TEKNOLOJİ TOPLULUĞU</div>
+                <div style="font-size:12px; color:#C2CDDD; margin-top:2px;">Yazılım Geliştirme Komitesi</div>
+              </div>
+              <div style="width:42px; height:42px; border-radius:10px; background:rgba(255,255,255,0.12); display:flex; align-items:center; justify-content:center;">${ICONS.qr}</div>
+            </div>
+          </div>`
+      }
+    ];
+
+    function statusBarHTML(light = false) {
+      return `
+        <div class="status-bar ${light ? 'light' : 'dark'}">
+          <span>20:08</span>
+          <div class="status-icons"><span>5G</span><span>100%</span></div>
+        </div>`;
+    }
+
+    function homeIndicatorHTML(light = false) {
+      return `<div class="home-indicator-wrap"><div class="home-indicator ${light ? 'light' : ''}"></div></div>`;
+    }
+
+    function renderSplashHTML(interactive = true) {
+      return `
+        <div class="screen-splash">
+          <div class="splash-glow-1"></div>
+          <div class="splash-glow-2"></div>
+          ${statusBarHTML(true)}
+          <div class="splash-center">
+            <div class="splash-eyebrow">VAN YÜZÜNCÜ YIL ÜNİVERSİTESİ</div>
+            <div class="splash-title">YYÜ TEKNOLOJİ</div>
+            <div class="splash-title-sub">TOPLULUĞU</div>
+            <div class="splash-divider"></div>
+            <div class="splash-tagline">Kampüsün teknoloji, yazılım ve inovasyon ekosistemi</div>
+            ${interactive ? `<button class="m-btn" style="margin-top:34px; width:auto; padding:0 22px; height:44px; background:rgba(255,255,255,0.12); color:#FFFFFF; border:1px solid rgba(255,255,255,0.22); font-size:13.5px;" onclick="showScreen('onboarding')">Onboarding'e Geç →</button>` : ''}
+          </div>
+          <div class="splash-footer">
+            <div class="spinner"></div>
+            <div class="splash-status">Oturum kontrol ediliyor...</div>
+            <div class="splash-version">v1.0.0</div>
+          </div>
+          ${homeIndicatorHTML(true)}
+        </div>`;
+    }
+
+    function renderOnboardingHTML(index, interactive = true) {
+      const slide = ONBOARDING_SLIDES[index];
+      const isLast = index === ONBOARDING_SLIDES.length - 1;
+      return `
+        <div class="screen-light">
+          ${statusBarHTML(false)}
+          <div class="onb-header">
+            <div class="wordmark-auth"><div class="accent-line"></div><span>YYÜ TEKNOLOJİ TOPLULUĞU</span></div>
+            ${!isLast ? `<button class="skip-btn" ${interactive ? `onclick="showScreen('login')"` : ''}>Atla</button>` : `<span style="width:42px;"></span>`}
+          </div>
+          <div class="onb-body">
+            ${slide.visual}
+            <div class="onb-content">
+              <span class="pill-badge ${slide.badgeClass}">${slide.badge}</span>
+              <h1 class="onb-title">${slide.title}</h1>
+              <p class="onb-desc">${slide.desc}</p>
+            </div>
+            <div class="dots">
+              ${ONBOARDING_SLIDES.map((_, i) => `<button class="dot ${i === index ? 'active' : ''}" ${interactive ? `onclick="setOnboarding(${i})"` : ''} aria-label="Slayt ${i + 1}"></button>`).join('')}
+            </div>
+            <button class="m-btn m-btn-primary" ${interactive ? `onclick="${isLast ? "showScreen('login')" : `setOnboarding(${index + 1})`}"` : ''}>
+              ${isLast ? 'Başla' : 'Devam Et →'}
+            </button>
+          </div>
+          ${homeIndicatorHTML(false)}
+        </div>`;
+    }
+
+    function renderLoginHTML(interactive = true, showBanner = false) {
+      const banner = (interactive ? loginErrorVisible : showBanner)
+        ? `<div class="status-banner error"><span>${ICONS.alert}</span><div>E-posta veya parola hatalı. Lütfen bilgilerinizi kontrol edip tekrar deneyin.</div></div>`
+        : '';
+      return `
+        <div class="screen-light">
+          ${statusBarHTML(false)}
+          <div class="auth-scroll">
+            <div class="auth-top-row" style="margin-top:8px;">
+              <div class="wordmark-auth"><div class="accent-line"></div><span>YYÜ TEKNOLOJİ TOPLULUĞU</span></div>
+            </div>
+            <h1 class="auth-heading">Tekrar Hoş Geldin</h1>
+            <p class="auth-sub">Topluluk hesabına giriş yap ve etkinlikleri takip etmeye devam et.</p>
+            ${banner}
+            <div class="auth-card">
+              <div class="field-group">
+                <label class="field-label">E-posta Adresi</label>
+                <div class="input-wrap">
+                  <span class="input-icon-left">${ICONS.mail}</span>
+                  <input class="m-input" id="${interactive ? 'login-email' : ''}" type="email" placeholder="ad.soyad@yyu.edu.tr" value="${interactive ? '' : 'esmanur@yyu.edu.tr'}" />
+                </div>
+                <div class="field-error" id="${interactive ? 'login-email-err' : ''}">Lütfen geçerli bir e-posta adresi girin.</div>
+              </div>
+
+              <div class="field-group" style="margin-bottom:8px;">
+                <label class="field-label">Parola</label>
+                <div class="input-wrap">
+                  <span class="input-icon-left">${ICONS.lock}</span>
+                  <input class="m-input" id="${interactive ? 'login-pass' : ''}" type="password" placeholder="En az 8 karakter" value="${interactive ? '' : '••••••••••'}" />
+                  <button type="button" class="input-icon-right" ${interactive ? `onclick="togglePass('login-pass')"` : ''} aria-label="Parolayı göster">${ICONS.eye}</button>
+                </div>
+                <div class="field-error" id="${interactive ? 'login-pass-err' : ''}">Parolanız en az 8 karakter olmalıdır.</div>
+              </div>
+
+              <div style="text-align:right; margin-bottom:20px;">
+                <button type="button" class="m-btn-ghost" style="border:none; background:none; font-size:13px; font-weight:600; color:#1D5EFF; cursor:pointer;" ${interactive ? `onclick="showToast('Şifre sıfırlama akışı yakında aktif olacak')"` : ''}>Şifremi Unuttum?</button>
+              </div>
+
+              <button type="button" class="m-btn m-btn-primary" ${interactive ? `onclick="handleLoginSubmit()"` : ''}>Giriş Yap</button>
+              ${interactive ? `<button type="button" class="m-btn m-btn-outlined" style="margin-top:10px; height:42px; font-size:13px;" onclick="toggleLoginErrorDemo()">API Hata Banner'ını Önizle</button>` : ''}
+            </div>
+
+            <div class="auth-bottom-link">
+              Hesabın yok mu?<button type="button" ${interactive ? `onclick="showScreen('register')"` : ''}>Kayıt Ol</button>
+            </div>
+          </div>
+          ${homeIndicatorHTML(false)}
+        </div>`;
+    }
+
+    function renderRegisterHTML(interactive = true) {
+      return `
+        <div class="screen-light">
+          ${statusBarHTML(false)}
+          <div class="auth-scroll">
+            <div class="auth-top-row">
+              <button type="button" class="icon-circle-btn" ${interactive ? `onclick="showScreen('login')"` : ''} aria-label="Geri">${ICONS.back}</button>
+              <div class="wordmark-auth"><div class="accent-line"></div><span>YYÜ TEKNOLOJİ TOPLULUĞU</span></div>
+            </div>
+            <h1 class="auth-heading">Aramıza Katıl</h1>
+            <p class="auth-sub">Etkinliklere katıl, QR biletini al ve topluluk duyurularını kaçırma.</p>
+
+            <div class="auth-card">
+              <div class="field-group">
+                <label class="field-label">Ad Soyad</label>
+                <div class="input-wrap">
+                  <span class="input-icon-left">${ICONS.user}</span>
+                  <input class="m-input" id="${interactive ? 'reg-name' : ''}" type="text" placeholder="Adınız Soyadınız" value="${interactive ? '' : 'Esmanur Yıldız'}" />
+                </div>
+                <div class="field-error" id="${interactive ? 'reg-name-err' : ''}">Lütfen adınızı ve soyadınızı girin (en az 3 karakter).</div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label">E-posta Adresi</label>
+                <div class="input-wrap">
+                  <span class="input-icon-left">${ICONS.mail}</span>
+                  <input class="m-input" id="${interactive ? 'reg-email' : ''}" type="email" placeholder="ad.soyad@yyu.edu.tr" value="${interactive ? '' : 'esmanur@yyu.edu.tr'}" />
+                </div>
+                <div class="field-error" id="${interactive ? 'reg-email-err' : ''}">Lütfen geçerli bir e-posta adresi girin.</div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label">Bölüm / Fakülte <span style="color:#8B99AE; font-weight:400;">(Opsiyonel)</span></label>
+                <div class="input-wrap">
+                  <span class="input-icon-left">${ICONS.school}</span>
+                  <select class="m-select" style="padding-right:14px;">
+                    <option>Bilgisayar Mühendisliği</option>
+                    <option>Yazılım Mühendisliği</option>
+                    <option>Elektrik-Elektronik Mühendisliği</option>
+                    <option>Diğer Bölüm</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label">Parola</label>
+                <div class="input-wrap">
+                  <span class="input-icon-left">${ICONS.lock}</span>
+                  <input class="m-input" id="${interactive ? 'reg-pass' : ''}" type="password" placeholder="En az 8 karakter, harf ve rakam" value="${interactive ? '' : 'YyuTech2026'}" ${interactive ? `oninput="updatePassStrength(this.value)"` : ''} />
+                  <button type="button" class="input-icon-right" ${interactive ? `onclick="togglePass('reg-pass')"` : ''}>${ICONS.eye}</button>
+                </div>
+                <div class="strength-row">
+                  <div class="strength-bars">
+                    <div class="strength-bar" id="${interactive ? 'sb-1' : ''}" style="${interactive ? '' : 'background:#0F9D76'}"></div>
+                    <div class="strength-bar" id="${interactive ? 'sb-2' : ''}" style="${interactive ? '' : 'background:#0F9D76'}"></div>
+                    <div class="strength-bar" id="${interactive ? 'sb-3' : ''}" style="${interactive ? '' : 'background:#0F9D76'}"></div>
+                  </div>
+                  <div class="strength-text" id="${interactive ? 'sb-text' : ''}" style="${interactive ? '' : 'color:#0B7A5C'}">${interactive ? 'Parola gücü: Bekleniyor' : 'Güçlü şifre'}</div>
+                </div>
+                <div class="field-error" id="${interactive ? 'reg-pass-err' : ''}">Parola en az 8 karakter olmalı, harf ve rakam içermelidir.</div>
+              </div>
+
+              <div class="field-group" style="margin-bottom:6px;">
+                <label class="field-label">Parola Tekrar</label>
+                <div class="input-wrap">
+                  <span class="input-icon-left">${ICONS.lock}</span>
+                  <input class="m-input" id="${interactive ? 'reg-pass2' : ''}" type="password" placeholder="Parolanızı tekrar girin" value="${interactive ? '' : 'YyuTech2026'}" />
+                </div>
+                <div class="field-error" id="${interactive ? 'reg-pass2-err' : ''}">Parolalar birbiriyle eşleşmiyor.</div>
+              </div>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="${interactive ? 'reg-kvkk' : ''}" ${interactive ? '' : 'checked'} />
+                <span>Topluluk üyelik kurallarını ve aydınlatma metnini okudum, onaylıyorum.</span>
+              </label>
+              <div class="field-error" id="${interactive ? 'reg-kvkk-err' : ''}" style="margin-top:-10px; margin-bottom:12px;">Devam etmek için aydınlatma metnini onaylamalısınız.</div>
+
+              <button type="button" class="m-btn m-btn-primary" ${interactive ? `onclick="handleRegisterSubmit()"` : ''}>Kayıt Ol</button>
+            </div>
+
+            <div class="auth-bottom-link">
+              Zaten hesabın var mı?<button type="button" ${interactive ? `onclick="showScreen('login')"` : ''}>Giriş Yap</button>
+            </div>
+          </div>
+          ${homeIndicatorHTML(false)}
+        </div>`;
+    }
+
+    function renderBottomNavHTML(selectedTab, interactive = true) {
+      const items = [
+        { id: 'home', label: 'Ana Akış', icon: ICONS.home },
+        { id: 'events', label: 'Etkinlikler', icon: ICONS.events },
+        { id: 'blog', label: 'Blog/Makaleler', icon: ICONS.blog },
+        { id: 'profile', label: 'Profil', icon: ICONS.profile }
+      ];
+      return `
+        <nav class="bottom-nav" aria-label="Alt Navigasyon">
+          ${items.map(item => `
+            <button type="button" class="nav-item ${selectedTab === item.id ? 'active' : ''}" ${interactive ? `onclick="setTab('${item.id}')"` : ''}>
+              <div class="nav-pill">
+                ${item.icon}
+              </div>
+              <span class="nav-label">${item.label}</span>
+            </button>
+          `).join('')}
+        </nav>`;
+    }
+
+    function renderNotificationsScreenHTML(interactive = true) {
+      return `
+        <div class="screen-light">
+          ${statusBarHTML(false)}
+          <div class="app-header">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <button type="button" class="icon-circle-btn" style="width:36px; height:36px;" ${interactive ? `onclick="closeNotifications()"` : ''} aria-label="Geri">${ICONS.back}</button>
+              <div>
+                <div style="font-size:16px; font-weight:800; color:#0B1F3A;">Bildirimler</div>
+                <div style="font-size:10px; font-weight:700; letter-spacing:1.2px; color:#008694;">3 OKUNMAMIŞ</div>
+              </div>
+            </div>
+            <span class="pill-badge pill-electric">Tümü Okundu</span>
+          </div>
+          <div class="app-content">
+            <div class="m-card" style="border-left:3.5px solid #1D5EFF;">
+              <div style="display:flex; justify-content:space-between;">
+                <span style="font-size:13.5px; font-weight:700; color:#0B1F3A;">Yeni Etkinlik Duyurusu</span>
+                <span style="font-size:11px; color:#1D5EFF; font-weight:600;">Yeni</span>
+              </div>
+              <div style="font-size:12.5px; color:#4E5D75; margin-top:4px;">YYÜ Teknoloji Zirvesi kayıtları açıldı. Kontenjan dolmadan yerini ayırt.</div>
+            </div>
+            <div class="m-card" style="border-left:3.5px solid #00B8C9;">
+              <div style="display:flex; justify-content:space-between;">
+                <span style="font-size:13.5px; font-weight:700; color:#0B1F3A;">QR Biletin Oluşturuldu</span>
+                <span style="font-size:11px; color:#8B99AE;">2 sa önce</span>
+              </div>
+              <div style="font-size:12.5px; color:#4E5D75; margin-top:4px;">Siber Güvenlik 101 Semineri kaydın onaylandı.</div>
+            </div>
+            <div class="m-card">
+              <div style="font-size:13.5px; font-weight:600; color:#0B1F3A;">Yeni Blog Makalesi Yayında</div>
+              <div style="font-size:12.5px; color:#4E5D75; margin-top:4px;">Flutter SecureStorage rehberi eklendi.</div>
+            </div>
+          </div>
+          ${homeIndicatorHTML(false)}
+        </div>`;
+    }
+
+    function renderShellHTML(tab = 'home', interactive = true) {
+      if (interactive && notificationsOpen) {
+        return renderNotificationsScreenHTML(true);
+      }
+
+      const titles = {
+        home: { top: 'YYÜ TEKNOLOJİ', sub: 'TOPLULUĞU' },
+        events: { top: 'Etkinlikler', sub: 'KAMPÜS TAKVİMİ' },
+        blog: { top: 'Blog / Makaleler', sub: 'TEKNİK İÇERİKLER' },
+        profile: { top: 'Üye Profili', sub: 'DİJİTAL KİMLİK' }
+      };
+
+      let body = '';
+      if (tab === 'home') {
+        body = `
+          <div class="hero-banner-card">
+            <span class="pill-badge" style="background:rgba(34,211,230,0.18); color:#22D3E6;">ÖNE ÇIKAN ETKİNLİK</span>
+            <div style="font-size:18px; font-weight:700; margin-top:10px; line-height:1.3;">YYÜ Teknoloji Zirvesi 2026</div>
+            <div style="font-size:12.5px; color:#C2CDDD; margin-top:4px;">28 Ekim · Prof. Dr. Cengiz Andiç Kültür Merkezi</div>
+            <div style="margin-top:14px; display:flex; gap:8px;">
+              <button class="m-btn m-btn-primary" style="height:38px; font-size:13px; width:auto; padding:0 16px;">Hemen Katıl</button>
+              <button class="m-btn" style="height:38px; font-size:13px; width:auto; padding:0 14px; background:rgba(255,255,255,0.12); color:#FFFFFF;">Detaylar</button>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:15px; font-weight:700; color:#0B1F3A;">Yaklaşan Etkinlikler</span>
+            <span style="font-size:12.5px; font-weight:600; color:#1D5EFF;">Tümünü Gör</span>
+          </div>
+          <div class="m-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="pill-badge pill-turquoise">ATÖLYE</span>
+              <span style="font-size:12px; color:#8B99AE;">24 Ekim · 14:00</span>
+            </div>
+            <div style="font-size:15.5px; font-weight:700; color:#0B1F3A; margin-top:8px;">Flutter Mobil Uygulama Geliştirme</div>
+            <div style="font-size:12.5px; color:#4E5D75; margin-top:4px;">Mühendislik Fak. B-104 · QR Bilet Aktif</div>
+          </div>
+          <div class="m-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="pill-badge pill-electric">BLOG · 4 DK</span>
+              <span style="font-size:12px; color:#8B99AE;">Yeni</span>
+            </div>
+            <div style="font-size:15.5px; font-weight:700; color:#0B1F3A; margin-top:8px;">Git & GitHub Takım Çalışması Rehberi</div>
+            <div style="font-size:12.5px; color:#4E5D75; margin-top:4px;">Yazılım Geliştirme Komitesi · Branch ve PR standartları</div>
+          </div>`;
+      } else if (tab === 'events') {
+        body = `
+          <div style="display:flex; gap:8px; overflow-x:auto;">
+            <span class="pill-badge" style="background:#0B1F3A; color:#FFFFFF; padding:8px 14px;">Tümü</span>
+            <span class="pill-badge" style="background:#FFFFFF; border:1px solid #DCE3EE; color:#4E5D75; padding:8px 14px;">Hackathon</span>
+            <span class="pill-badge" style="background:#FFFFFF; border:1px solid #DCE3EE; color:#4E5D75; padding:8px 14px;">Atölye</span>
+            <span class="pill-badge" style="background:#FFFFFF; border:1px solid #DCE3EE; color:#4E5D75; padding:8px 14px;">Buluşma</span>
+          </div>
+          <div class="m-card">
+            <span class="pill-badge pill-turquoise">KAYIT AÇIK</span>
+            <div style="font-size:16px; font-weight:700; color:#0B1F3A; margin-top:8px;">Flutter & Riverpod Uygulama Atölyesi</div>
+            <div style="font-size:13px; color:#4E5D75; margin-top:4px;">24 Ekim 2026 · 14:00 · Kontenjan: 38/50</div>
+            <button class="m-btn m-btn-primary" style="margin-top:12px; height:42px; font-size:13.5px;">Tek Tıkla Kayıt Ol</button>
+          </div>
+          <div class="m-card">
+            <span class="pill-badge" style="background:#E7F8F2; color:#0B7A5C;">KAYITLI · QR HAZIR</span>
+            <div style="font-size:16px; font-weight:700; color:#0B1F3A; margin-top:8px;">Siber Güvenlik 101 Semineri</div>
+            <div style="font-size:13px; color:#4E5D75; margin-top:4px;">30 Ekim 2026 · 16:00 · Konferans Salonu</div>
+            <button class="m-btn m-btn-secondary" style="margin-top:12px; height:42px; font-size:13.5px;">${ICONS.qr} QR Biletimi Göster</button>
+          </div>`;
+      } else if (tab === 'blog') {
+        body = `
+          <div class="m-card">
+            <span class="pill-badge pill-electric">TEKNİK MAKALE · 6 DK</span>
+            <div style="font-size:16px; font-weight:700; color:#0B1F3A; margin-top:8px;">Flutter'da SecureStorage ile Güvenli JWT Yönetimi</div>
+            <div style="font-size:13px; color:#4E5D75; margin-top:6px;">Mobil uygulamalarda hassas oturum anahtarlarının Keychain ve Keystore ile korunması.</div>
+            <div style="font-size:12px; color:#8B99AE; margin-top:10px;">Yazılım Komitesi · 14 Aralık</div>
+          </div>
+          <div class="m-card">
+            <span class="pill-badge pill-turquoise">DUYURU</span>
+            <div style="font-size:16px; font-weight:700; color:#0B1F3A; margin-top:8px;">Yeni Dönem Komite Başvuruları Başladı</div>
+            <div style="font-size:13px; color:#4E5D75; margin-top:6px;">Mobil, Web, Yapay Zeka ve UI/UX ekiplerimize katılmak için başvuru takvimi yayınlandı.</div>
+            <div style="font-size:12px; color:#8B99AE; margin-top:10px;">Yönetim Kurulu · 12 Aralık</div>
+          </div>`;
+      } else {
+        body = `
+          <div class="hero-banner-card">
+            <div style="font-size:10.5px; letter-spacing:1.4px; color:#22D3E6; font-weight:700;">DİJİTAL ÜYE KARTI</div>
+            <div style="font-size:17px; font-weight:800; margin-top:6px;">YYÜ TEKNOLOJİ TOPLULUĞU</div>
+            <div style="font-size:13.5px; color:#E8F0FF; margin-top:10px; font-weight:600;">Esmanur Yıldız</div>
+            <div style="font-size:12px; color:#C2CDDD;">UI / UX Tasarım & Yazılım Komitesi</div>
+          </div>
+          <div class="m-card">
+            <div style="font-size:14px; font-weight:700; color:#0B1F3A; margin-bottom:8px;">Hesap Özeti</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div style="background:#F6F8FB; padding:12px; border-radius:12px;">
+                <div style="font-size:20px; font-weight:800; color:#1D5EFF;">6</div>
+                <div style="font-size:12px; color:#4E5D75;">Katılınan Etkinlik</div>
+              </div>
+              <div style="background:#F6F8FB; padding:12px; border-radius:12px;">
+                <div style="font-size:20px; font-weight:800; color:#008694;">Aktif</div>
+                <div style="font-size:12px; color:#4E5D75;">Üyelik Durumu</div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      return `
+        <div class="screen-light">
+          ${statusBarHTML(false)}
+          <div class="app-header">
+            <div>
+              <div style="font-size:16px; font-weight:800; color:#0B1F3A; letter-spacing:-0.2px;">${titles[tab].top}</div>
+              <div style="font-size:10px; font-weight:700; letter-spacing:1.3px; color:#008694;">${titles[tab].sub}</div>
+            </div>
+            <button type="button" class="header-notif-btn" ${interactive ? `onclick="openNotifications()"` : ''} aria-label="Bildirimler, 3 okunmamış">
+              ${ICONS.notifications}
+              <span class="header-notif-badge">3</span>
+            </button>
+          </div>
+          <div class="app-content">${body}</div>
+          ${renderBottomNavHTML(tab, interactive)}
+          ${homeIndicatorHTML(false)}
+        </div>`;
+    }
+
+    // ---------- INTERACTIVE CONTROLLERS ----------
+    function renderInteractivePhone() {
+      const phone = document.getElementById('interactive-phone');
+      if (currentScreen === 'splash') phone.innerHTML = renderSplashHTML(true);
+      else if (currentScreen === 'onboarding') phone.innerHTML = renderOnboardingHTML(onboardingIndex, true);
+      else if (currentScreen === 'login') phone.innerHTML = renderLoginHTML(true);
+      else if (currentScreen === 'register') phone.innerHTML = renderRegisterHTML(true);
+      else phone.innerHTML = renderShellHTML(activeTab, true);
+
+      document.querySelectorAll('.screen-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.screen === currentScreen);
+      });
+    }
+
+    function showScreen(screen) {
+      currentScreen = screen;
+      loginErrorVisible = false;
+      notificationsOpen = false;
+      renderInteractivePhone();
+    }
+
+    function setOnboarding(idx) {
+      onboardingIndex = idx;
+      renderInteractivePhone();
+    }
+
+    function setTab(tab) {
+      activeTab = tab;
+      notificationsOpen = false;
+      renderInteractivePhone();
+    }
+
+    function openNotifications() {
+      notificationsOpen = true;
+      renderInteractivePhone();
+    }
+
+    function closeNotifications() {
+      notificationsOpen = false;
+      renderInteractivePhone();
+    }
+
+    function togglePass(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.type = el.type === 'password' ? 'text' : 'password';
+    }
+
+    function toggleLoginErrorDemo() {
+      loginErrorVisible = !loginErrorVisible;
+      renderInteractivePhone();
+    }
+
+    function handleLoginSubmit() {
+      const email = document.getElementById('login-email');
+      const pass = document.getElementById('login-pass');
+      const emailErr = document.getElementById('login-email-err');
+      const passErr = document.getElementById('login-pass-err');
+
+      const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());
+      const passValid = pass.value.length >= 8;
+
+      email.classList.toggle('is-error', !emailValid);
+      emailErr.classList.toggle('visible', !emailValid);
+      pass.classList.toggle('is-error', !passValid);
+      passErr.classList.toggle('visible', !passValid);
+
+      if (emailValid && passValid) {
+        showToast('Giriş doğrulandı → /home ekranına yönlendiriliyor');
+        showScreen('shell');
+      }
+    }
+
+    function updatePassStrength(val) {
+      const b1 = document.getElementById('sb-1');
+      const b2 = document.getElementById('sb-2');
+      const b3 = document.getElementById('sb-3');
+      const txt = document.getElementById('sb-text');
+      if (!b1) return;
+
+      const hasLen = val.length >= 8;
+      const hasAlphaNum = /[A-Za-z]/.test(val) && /\d/.test(val);
+      const hasUpperAndSpecial = /[A-Z]/.test(val) && (/[a-z]/.test(val) && (/[^A-Za-z0-9]/.test(val) || val.length >= 10));
+
+      [b1, b2, b3].forEach(b => b.style.background = '#DCE3EE');
+      if (!val) {
+        txt.textContent = 'Parola gücü: Bekleniyor';
+        txt.style.color = '#4E5D75';
+      } else if (!hasLen || !hasAlphaNum) {
+        b1.style.background = '#DC2626';
+        txt.textContent = 'Zayıf şifre (en az 8 karakter, harf + rakam)';
+        txt.style.color = '#B91C1C';
+      } else if (!hasUpperAndSpecial) {
+        b1.style.background = '#D97706';
+        b2.style.background = '#D97706';
+        txt.textContent = 'Orta güçte şifre';
+        txt.style.color = '#B45309';
+      } else {
+        b1.style.background = '#0F9D76';
+        b2.style.background = '#0F9D76';
+        b3.style.background = '#0F9D76';
+        txt.textContent = 'Güçlü şifre';
+        txt.style.color = '#0B7A5C';
+      }
+    }
+
+    function handleRegisterSubmit() {
+      const name = document.getElementById('reg-name');
+      const email = document.getElementById('reg-email');
+      const pass = document.getElementById('reg-pass');
+      const pass2 = document.getElementById('reg-pass2');
+      const kvkk = document.getElementById('reg-kvkk');
+
+      const checks = [
+        [name, 'reg-name-err', name.value.trim().length >= 3],
+        [email, 'reg-email-err', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())],
+        [pass, 'reg-pass-err', pass.value.length >= 8 && /[A-Za-z]/.test(pass.value) && /\d/.test(pass.value)],
+        [pass2, 'reg-pass2-err', pass2.value === pass.value && pass2.value.length > 0]
+      ];
+
+      let ok = true;
+      checks.forEach(([el, errId, valid]) => {
+        el.classList.toggle('is-error', !valid);
+        document.getElementById(errId).classList.toggle('visible', !valid);
+        if (!valid) ok = false;
+      });
+
+      document.getElementById('reg-kvkk-err').classList.toggle('visible', !kvkk.checked);
+      if (!kvkk.checked) ok = false;
+
+      if (ok) {
+        showToast('Kayıt doğrulandı → /home ekranına yönlendiriliyor');
+        showScreen('shell');
+      }
+    }
+
+    // ---------- FIGMA 390x844 GRID ----------
+    function renderFigmaGrid() {
+      const frames = [
+        { title: '01 / Splash', html: renderSplashHTML(false) },
+        { title: '02 / Onboarding — Slayt 1', html: renderOnboardingHTML(0, false) },
+        { title: '03 / Onboarding — Slayt 2', html: renderOnboardingHTML(1, false) },
+        { title: '04 / Onboarding — Slayt 3', html: renderOnboardingHTML(2, false) },
+        { title: '05 / Login (Varsayılan + Hata)', html: renderLoginHTML(false, true) },
+        { title: '06 / Register (Kayıt Ol)', html: renderRegisterHTML(false) },
+        { title: '07 / Ana Akış (4 Sekmeli Alt Bar + Üst Bildirim İkonu)', html: renderShellHTML('home', false) }
+      ];
+      document.getElementById('figma-grid-container').innerHTML = frames.map(f => `
+        <div class="figma-frame-wrap">
+          <div class="figma-frame-title">${f.title} <span class="figma-frame-dim">390 × 844</span></div>
+          <div class="phone-frame">${f.html}</div>
+        </div>
+      `).join('');
+    }
+
+    // ---------- DESIGN SYSTEM SHOWCASE ----------
+    function renderDesignSystem() {
+      const groups = [
+        {
+          title: 'Kurumsal Lacivert (Primary Brand)',
+          items: [
+            { name: 'navy.950', hex: '#071426', lightText: true },
+            { name: 'navy.900 (Ana)', hex: '#0B1F3A', lightText: true },
+            { name: 'navy.800', hex: '#132E54', lightText: true },
+            { name: 'navy.700', hex: '#1E4175', lightText: true },
+            { name: 'navy.100', hex: '#E6EDF7', lightText: false },
+            { name: 'navy.50', hex: '#F2F6FC', lightText: false }
+          ]
+        },
+        {
+          title: 'Elektrik Mavisi (Primary CTA & Aktif Durum)',
+          items: [
+            { name: 'electric.700', hex: '#1448CC', lightText: true },
+            { name: 'electric.600 (Ana)', hex: '#1D5EFF', lightText: true },
+            { name: 'electric.500', hex: '#3B76FF', lightText: true },
+            { name: 'electric.100', hex: '#E8F0FF', lightText: false },
+            { name: 'electric.50', hex: '#F3F7FF', lightText: false }
+          ]
+        },
+        {
+          title: 'Turkuaz (Teknoloji & İkincil Vurgu)',
+          items: [
+            { name: 'turquoise.700 (Metin)', hex: '#008694', lightText: true },
+            { name: 'turquoise.500 (Ana)', hex: '#00B8C9', lightText: true },
+            { name: 'turquoise.400 (Koyu Zemin)', hex: '#22D3E6', lightText: false },
+            { name: 'turquoise.100', hex: '#E0F9FC', lightText: false },
+            { name: 'turquoise.50', hex: '#F0FCFD', lightText: false }
+          ]
+        },
+        {
+          title: 'Beyaz, Açık Gri Yüzeyler & Semantik Renkler',
+          items: [
+            { name: 'white (Kart)', hex: '#FFFFFF', lightText: false },
+            { name: 'gray.50 (Arka Plan)', hex: '#F6F8FB', lightText: false },
+            { name: 'gray.100 (Yüzey)', hex: '#EDF1F7', lightText: false },
+            { name: 'gray.200 (Kenarlık)', hex: '#DCE3EE', lightText: false },
+            { name: 'gray.600 (İkincil Metin)', hex: '#4E5D75', lightText: true },
+            { name: 'gray.900 (Ana Metin)', hex: '#0F172A', lightText: true },
+            { name: 'success.main', hex: '#0F9D76', lightText: true },
+            { name: 'warning.main', hex: '#D97706', lightText: true },
+            { name: 'error.main', hex: '#DC2626', lightText: true }
+          ]
+        }
+      ];
+
+      document.getElementById('color-palettes').innerHTML = groups.map(g => `
+        <h3 style="font-size:14px; font-weight:700; color:var(--navy-900); margin:16px 0 10px;">${g.title}</h3>
+        <div class="swatch-grid">
+          ${g.items.map(c => `
+            <div class="swatch-card" onclick="copyHex('${c.hex}')">
+              <div class="swatch-color" style="background:${c.hex}; color:${c.lightText ? '#FFFFFF' : '#0B1F3A'}; border-bottom:1px solid #EDF1F7;">${c.hex}</div>
+              <div class="swatch-meta">
+                <div class="swatch-name">${c.name}</div>
+                <div class="swatch-hex">Color(0xFF${c.hex.slice(1)})</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+
+      const typos = [
+        { token: 'displayLarge', size: '32px / 40px', weight: '700 Bold', sample: 'YYÜ TEKNOLOJİ', style: 'font-size:32px; font-weight:700; letter-spacing:-0.6px; color:#0B1F3A;' },
+        { token: 'headlineLarge', size: '26px / 34px', weight: '700 Bold', sample: 'Tekrar Hoş Geldin', style: 'font-size:26px; font-weight:700; letter-spacing:-0.4px; color:#0B1F3A;' },
+        { token: 'headlineMedium', size: '22px / 30px', weight: '600 SemiBold', sample: 'Yaklaşan Etkinlikler', style: 'font-size:22px; font-weight:600; letter-spacing:-0.3px; color:#0B1F3A;' },
+        { token: 'titleLarge', size: '18px / 26px', weight: '600 SemiBold', sample: 'Blog & Teknik Makaleler', style: 'font-size:18px; font-weight:600; color:#0B1F3A;' },
+        { token: 'titleMedium', size: '16px / 24px', weight: '600 SemiBold', sample: 'Flutter Mobil Geliştirme Atölyesi', style: 'font-size:16px; font-weight:600; color:#0B1F3A;' },
+        { token: 'bodyLarge', size: '16px / 24px', weight: '400 Regular', sample: 'Kampüsteki teknoloji ve yazılım etkinliklerine tek tıkla katıl.', style: 'font-size:16px; font-weight:400; color:#4E5D75;' },
+        { token: 'bodyMedium', size: '14px / 20px', weight: '400 Regular', sample: 'Mühendislik Fakültesi · 24 Ekim 2026 · 14:00', style: 'font-size:14px; font-weight:400; color:#4E5D75;' },
+        { token: 'labelLarge', size: '14px / 20px', weight: '600 SemiBold', sample: 'E-posta Adresi · Giriş Yap', style: 'font-size:14px; font-weight:600; color:#0B1F3A;' },
+        { token: 'labelSmall', size: '11px / 14px', weight: '500 Medium', sample: 'ANA AKIŞ · ETKİNLİKLER · BLOG/MAKALELER · PROFİL', style: 'font-size:11px; font-weight:600; letter-spacing:0.4px; color:#1D5EFF;' }
+      ];
+
+      document.getElementById('typography-list').innerHTML = typos.map(t => `
+        <div class="typo-row">
+          <div>
+            <div style="font-size:13px; font-weight:700; color:#1D5EFF;">${t.token}</div>
+            <div style="font-size:12px; color:#4E5D75;">${t.size} · ${t.weight}</div>
+          </div>
+          <div style="${t.style}">${t.sample}</div>
+          <div style="font-size:12px; color:#8B99AE; text-align:right;">Inter</div>
+        </div>
+      `).join('');
+
+      document.getElementById('components-showcase').innerHTML = `
+        <div class="m-card" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="panel-label">Buton Varyantları (52px · Radius 12px)</div>
+          <button class="m-btn m-btn-primary">Primary — Elektrik Mavisi</button>
+          <button class="m-btn m-btn-secondary">Secondary — Kurumsal Lacivert</button>
+          <button class="m-btn m-btn-turquoise">Turkuaz Vurgulu Aksiyon</button>
+          <button class="m-btn m-btn-outlined">Outlined — İkincil Buton</button>
+          <button class="m-btn m-btn-primary" disabled>Disabled Durum</button>
+        </div>
+
+        <div class="m-card" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="panel-label">Input Durumları (50–52px · Radius 12px)</div>
+          <div>
+            <label class="field-label">Varsayılan / Odaklanılabilir</label>
+            <div class="input-wrap"><span class="input-icon-left">${ICONS.mail}</span><input class="m-input" placeholder="ornek@yyu.edu.tr" /></div>
+          </div>
+          <div>
+            <label class="field-label">Hata Durumu (Doğrulama)</label>
+            <div class="input-wrap"><span class="input-icon-left" style="color:#DC2626;">${ICONS.mail}</span><input class="m-input is-error" value="hatali-mail" /></div>
+            <div class="field-error visible">Lütfen geçerli bir e-posta adresi girin.</div>
+          </div>
+          <div>
+            <label class="field-label">Başarılı Doğrulama</label>
+            <div class="input-wrap"><span class="input-icon-left" style="color:#0F9D76;">${ICONS.mail}</span><input class="m-input is-success" value="esmanur@yyu.edu.tr" /></div>
+          </div>
+        </div>
+
+        <div class="m-card" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="panel-label">Güvenli Durum Banner'ları & Bottom Nav</div>
+          <div class="status-banner error" style="margin:0;"><span>${ICONS.alert}</span><span>E-posta veya parola hatalı.</span></div>
+          <div class="status-banner info" style="margin:0;"><span>${ICONS.alert}</span><span>Token yalnızca SecureStorage içinde saklanır.</span></div>
+          <div class="status-banner success" style="margin:0;"><span>${ICONS.alert}</span><span>Etkinlik kaydın ve QR biletin hazır.</span></div>
+          <div style="border:1px solid var(--gray-200); border-radius:14px; overflow:hidden; margin-top:4px;">
+            ${renderBottomNavHTML('home', false)}
+          </div>
+        </div>
+      `;
+    }
+
+    function switchMode(mode, btn) {
+      document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      document.getElementById('view-' + mode).classList.add('active');
+    }
+
+    function copyHex(hex) {
+      navigator.clipboard?.writeText(hex);
+      showToast(hex + ' kopyalandı');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    // Init
+    renderInteractivePhone();
+    renderFigmaGrid();
+    renderDesignSystem();
+  </script>
+</body>
+</html>
