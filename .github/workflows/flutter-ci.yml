@@ -1,0 +1,124 @@
+name: Flutter CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flutter-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze_and_test:
+    name: Security Guard, Analyze & Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Verify secret files are excluded and .env.example is valid
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # Ensure sensitive environment, Firebase, and signing files are never committed
+          FORBIDDEN_FILES=$(git ls-files | grep -E '(^|/)\.env($|[^.])|(^|/)\.env\..+|(^|/)google-services\.json$|(^|/)GoogleService-Info\.plist$|(^|/)key\.properties$|\.(jks|keystore|p8|p12|mobileprovision)$' | grep -vE '(^|/)\.env\.example$' || true)
+          if [ -n "$FORBIDDEN_FILES" ]; then
+            echo "::error::Yasakli gizli dosya(lar) Git reposunda takip ediliyor:"
+            echo "$FORBIDDEN_FILES"
+            exit 1
+          fi
+
+          # Ensure .env.example exists and defines all required environment keys
+          if [ ! -f ".env.example" ]; then
+            echo "::error::.env.example dosyasi kok dizinde bulunamadi."
+            exit 1
+          fi
+
+          for key in APP_ENV API_BASE_URL ENABLE_MOCK_API API_TIMEOUT_MS; do
+            if ! grep -qE "^${key}=" .env.example; then
+              echo "::error::.env.example icinde zorunlu anahtar eksik: ${key}"
+              exit 1
+            fi
+          done
+
+      - name: Prepare .env from .env.example for CI
+        shell: bash
+        run: cp .env.example .env
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Check Dart formatting (advisory)
+        continue-on-error: true
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Run Flutter static analysis
+        run: flutter analyze
+
+      - name: Run Flutter tests with coverage
+        run: flutter test --coverage
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        if: always() && hashFiles('coverage/lcov.info') != ''
+        with:
+          name: flutter-coverage-lcov
+          path: coverage/lcov.info
+          retention-days: 7
+
+  build_android_debug:
+    name: Android Debug APK Build
+    needs: analyze_and_test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Prepare .env from .env.example for CI
+        shell: bash
+        run: cp .env.example .env
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Android debug APK
+        run: flutter build apk --debug
+
+      - name: Upload debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 7
