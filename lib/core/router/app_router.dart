@@ -2,9 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/auth/presentation/screens/onboarding_screen.dart';
+import '../../features/auth/presentation/screens/register_screen.dart';
+import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/profile/presentation/screens/member_qr_card_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../shared/widgets/app_scaffold.dart';
+import '../session/session_notifier.dart';
 import 'route_names.dart';
 
 /// Placeholder ekranlar için hafif iskelet widget'ı.
@@ -40,23 +45,50 @@ class _PlaceholderScreen extends StatelessWidget {
 }
 
 final appRouterProvider = Provider<GoRouter>((ref) {
+  final refreshListenable = SessionRouterRefreshListenable(ref);
+  ref.onDispose(refreshListenable.dispose);
+
   return GoRouter(
-    initialLocation: RouteNames.home,
+    initialLocation: RouteNames.splash,
+    refreshListenable: refreshListenable,
+    redirect: (context, state) {
+      final sessionStatus = ref.read(sessionProvider);
+      final location = state.matchedLocation;
+      final isPublicRoute =
+          location == RouteNames.login || location == RouteNames.register;
+
+      if (sessionStatus == SessionStatus.unknown) {
+        return location == RouteNames.splash ? null : RouteNames.splash;
+      }
+
+      if (sessionStatus == SessionStatus.unauthenticated) {
+        return isPublicRoute ? null : RouteNames.login;
+      }
+
+      if (sessionStatus == SessionStatus.authenticated &&
+          (location == RouteNames.splash || isPublicRoute)) {
+        return RouteNames.home;
+      }
+
+      return null;
+    },
     routes: [
       // Auth rotaları
       GoRoute(
         path: RouteNames.splash,
-        builder: (context, state) => const _PlaceholderScreen(title: 'Splash'),
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: OnboardingScreen.routePath,
+        builder: (context, state) => const OnboardingScreen(),
       ),
       GoRoute(
         path: RouteNames.login,
-        builder: (context, state) =>
-            const _PlaceholderScreen(title: 'Giriş Yap'),
+        builder: (context, state) => const LoginScreen(),
       ),
       GoRoute(
         path: RouteNames.register,
-        builder: (context, state) =>
-            const _PlaceholderScreen(title: 'Kayıt Ol'),
+        builder: (context, state) => const RegisterScreen(),
       ),
 
       // Bildirimler (ayrı route)
