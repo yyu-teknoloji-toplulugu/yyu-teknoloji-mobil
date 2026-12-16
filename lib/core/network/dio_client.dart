@@ -4,6 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/env_config.dart';
 import '../errors/error_mapper.dart';
+import '../session/session_notifier.dart';
+import '../storage/secure_storage_service.dart';
+import 'auth_interceptor.dart';
+import 'mock_interceptor.dart';
+import 'mock_repository.dart';
 
 /// Merkezi HTTP istemcisi.
 /// Ekranlar doğrudan Dio kullanmaz; tüm ağ çağrıları bu sınıf ve repository
@@ -151,22 +156,44 @@ class DioClient {
 
 /// #6 kapsamında AuthInterceptor / MockInterceptor eklenecek merkezi liste.
 final dioInterceptorsProvider = Provider<List<Interceptor>>((ref) {
+  final useMock = ref.watch(useMockApiProvider);
+  if (useMock) {
+    return [MockInterceptor()];
+  }
   return const [];
 });
 
 /// 401 Unauthorized durumunda oturum sonlandırma callback entegrasyon noktası.
 final dioOnUnauthorizedProvider = Provider<VoidCallback?>((ref) {
-  return null;
+  return () {
+    ref.read(sessionProvider.notifier).logout();
+  };
 });
 
 final dioClientProvider = Provider<DioClient>((ref) {
   final config = ref.watch(envConfigProvider);
   final interceptors = ref.watch(dioInterceptorsProvider);
   final onUnauthorized = ref.watch(dioOnUnauthorizedProvider);
+  final useMock = ref.watch(useMockApiProvider);
+  final storageService = ref.watch(secureStorageServiceProvider);
 
-  return DioClient(
+  final client = DioClient(
     config: config,
     interceptors: interceptors,
     onUnauthorized: onUnauthorized,
   );
+
+  if (!useMock) {
+    client.raw.interceptors.insert(
+      0,
+      AuthInterceptor(
+        dio: client.raw,
+        storageService: storageService,
+        onUnauthorized: onUnauthorized,
+        useMockApi: useMock,
+      ),
+    );
+  }
+
+  return client;
 });

@@ -1,0 +1,13 @@
+{
+  "success": true,
+  "data": {
+    "accessToken": "mock.access.jwt.token",
+    "refreshToken": "mock.refresh.jwt.token",
+    "user": {
+      "id": "usr_mock_1",
+      "email": "ornek@yyu.edu.tr",
+      "fullName": "Örnek Öğrenci",
+      "role": "MEMBER"
+    }
+  }
+}

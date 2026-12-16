@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../shared/widgets/app_scaffold.dart';
+import '../session/session_notifier.dart';
 import 'route_names.dart';
 
 /// Placeholder ekranlar için hafif iskelet widget'ı.
@@ -41,8 +42,33 @@ class _PlaceholderScreen extends StatelessWidget {
 }
 
 final appRouterProvider = Provider<GoRouter>((ref) {
+  final refreshListenable = SessionRouterRefreshListenable(ref);
+  ref.onDispose(refreshListenable.dispose);
+
   return GoRouter(
-    initialLocation: RouteNames.home,
+    initialLocation: RouteNames.splash,
+    refreshListenable: refreshListenable,
+    redirect: (context, state) {
+      final sessionStatus = ref.read(sessionProvider);
+      final location = state.matchedLocation;
+      final isPublicRoute =
+          location == RouteNames.login || location == RouteNames.register;
+
+      if (sessionStatus == SessionStatus.unknown) {
+        return location == RouteNames.splash ? null : RouteNames.splash;
+      }
+
+      if (sessionStatus == SessionStatus.unauthenticated) {
+        return isPublicRoute ? null : RouteNames.login;
+      }
+
+      if (sessionStatus == SessionStatus.authenticated &&
+          (location == RouteNames.splash || isPublicRoute)) {
+        return RouteNames.home;
+      }
+
+      return null;
+    },
     routes: [
       // Auth rotaları
       GoRoute(
