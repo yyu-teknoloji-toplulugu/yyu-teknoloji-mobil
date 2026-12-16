@@ -1,0 +1,441 @@
+name: Android Test APK Distribution
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Hedef ortam ve Android flavor (dev / staging / prod)'
+        required: true
+        type: choice
+        default: staging
+        options:
+          - dev
+          - staging
+          - prod
+      build_type:
+        description: 'Android derleme tipi'
+        required: true
+        type: choice
+        default: release
+        options:
+          - debug
+          - profile
+          - release
+      enable_mock_api:
+        description: 'Mock API aktif olsun mu? (prod ortamında otomatik false olur)'
+        required: false
+        type: boolean
+        default: false
+      enable_fcm:
+        description: 'FCM push bildirimleri aktif olsun mu?'
+        required: false
+        type: boolean
+        default: false
+      publish_prerelease:
+        description: 'GitHub Pre-Release oluştur ve APK ekle'
+        required: false
+        type: boolean
+        default: true
+      release_notes:
+        description: 'Test sürümü notları (opsiyonel)'
+        required: false
+        type: string
+        default: ''
+  push:
+    tags:
+      - 'v*-test*'
+      - 'v*-rc*'
+      - 'staging-*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-test-apk-${{ github.ref }}-${{ inputs.environment || 'staging' }}
+  cancel-in-progress: false
+
+jobs:
+  quality_gate:
+    name: Security Guard, Analyze & Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Verify repository contains no tracked secret files
+        shell: bash
+        run: |
+          set -euo pipefail
+          FORBIDDEN_FILES=$(git ls-files | grep -E '(^|/)\.env($|[^.])|(^|/)\.env\..+|(^|/)google-services\.json$|(^|/)GoogleService-Info\.plist$|(^|/)firebase_options\.dart$|(^|/)firebase_app_id_file\.json$|firebase-adminsdk.*\.json$|service-account.*\.json$|(^|/)key\.properties$|\.(jks|keystore)(\.|$)|\.(p8|p12|mobileprovision)$' | grep -vE '(^|/)\.env\.example$' || true)
+          if [ -n "$FORBIDDEN_FILES" ]; then
+            echo "::error::Yasakli gizli dosya(lar) Git reposunda takip ediliyor:"
+            echo "$FORBIDDEN_FILES"
+            exit 1
+          fi
+
+      - name: Prepare .env from .env.example
+        shell: bash
+        run: cp .env.example .env
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Run Flutter static analysis
+        run: flutter analyze
+
+      - name: Run Flutter tests
+        run: flutter test
+
+  build_and_distribute_apk:
+    name: Build & Distribute Android APK (${{ inputs.environment || 'staging' }})
+    needs: quality_gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ inputs.environment || 'staging' }}
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Resolve build configuration
+        id: config
+        shell: bash
+        env:
+          INPUT_ENV: ${{ inputs.environment }}
+          INPUT_BUILD_TYPE: ${{ inputs.build_type }}
+          INPUT_MOCK_API: ${{ inputs.enable_mock_api }}
+          INPUT_ENABLE_FCM: ${{ inputs.enable_fcm }}
+          INPUT_PUBLISH_PRERELEASE: ${{ inputs.publish_prerelease }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+
+          FLAVOR="${INPUT_ENV:-staging}"
+          BUILD_TYPE="${INPUT_BUILD_TYPE:-release}"
+
+          case "$FLAVOR" in
+            dev) APP_ENV="development" ;;
+            staging) APP_ENV="staging" ;;
+            prod) APP_ENV="production" ;;
+            *)
+              echo "::error::Desteklenmeyen ortam: $FLAVOR"
+              exit 1
+              ;;
+          esac
+
+          if [ "$FLAVOR" = "prod" ]; then
+            MOCK_API="false"
+          elif [ "$EVENT_NAME" = "push" ]; then
+            MOCK_API="false"
+          else
+            MOCK_API="${INPUT_MOCK_API:-false}"
+          fi
+
+          ENABLE_FCM="${INPUT_ENABLE_FCM:-false}"
+          if [ "$EVENT_NAME" = "push" ]; then
+            PUBLISH_PRERELEASE="true"
+            RELEASE_TAG="$REF_NAME"
+          else
+            PUBLISH_PRERELEASE="${INPUT_PUBLISH_PRERELEASE:-false}"
+          fi
+
+          RAW_VERSION=$(grep -E '^version:' pubspec.yaml | head -n 1 | awk '{print $2}')
+          BUILD_NAME="${RAW_VERSION%%+*}"
+          BUILD_NUMBER="${RUN_NUMBER}"
+
+          if [ "$EVENT_NAME" != "push" ]; then
+            RELEASE_TAG="test-${FLAVOR}-v${BUILD_NAME}-b${BUILD_NUMBER}"
+          fi
+
+          APK_FILENAME="yyu-teknoloji-mobil-${FLAVOR}-${BUILD_TYPE}-v${BUILD_NAME}+${BUILD_NUMBER}.apk"
+
+          {
+            echo "flavor=${FLAVOR}"
+            echo "app_env=${APP_ENV}"
+            echo "build_type=${BUILD_TYPE}"
+            echo "mock_api=${MOCK_API}"
+            echo "enable_fcm=${ENABLE_FCM}"
+            echo "build_name=${BUILD_NAME}"
+            echo "build_number=${BUILD_NUMBER}"
+            echo "apk_filename=${APK_FILENAME}"
+            echo "publish_prerelease=${PUBLISH_PRERELEASE}"
+            echo "release_tag=${RELEASE_TAG}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Generate runtime .env from GitHub Environment config
+        id: env_setup
+        shell: bash
+        env:
+          FLAVOR: ${{ steps.config.outputs.flavor }}
+          APP_ENV: ${{ steps.config.outputs.app_env }}
+          MOCK_API: ${{ steps.config.outputs.mock_api }}
+          ENABLE_FCM: ${{ steps.config.outputs.enable_fcm }}
+          API_BASE_URL_SECRET: ${{ secrets.API_BASE_URL }}
+          API_BASE_URL_VAR: ${{ vars.API_BASE_URL }}
+          API_TIMEOUT_MS_VAR: ${{ vars.API_TIMEOUT_MS }}
+          FCM_CHANNEL_ID_VAR: ${{ vars.FCM_DEFAULT_CHANNEL_ID }}
+          FCM_CHANNEL_NAME_VAR: ${{ vars.FCM_DEFAULT_CHANNEL_NAME }}
+          GOOGLE_SERVICES_B64: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON_B64 }}
+        run: |
+          set -euo pipefail
+
+          API_BASE_URL="${API_BASE_URL_SECRET:-${API_BASE_URL_VAR:-}}"
+          API_TIMEOUT_MS="${API_TIMEOUT_MS_VAR:-15000}"
+          FCM_CHANNEL_ID="${FCM_CHANNEL_ID_VAR:-yyu_teknoloji_notifications}"
+          FCM_CHANNEL_NAME="${FCM_CHANNEL_NAME_VAR:-YYÜ Teknoloji Bildirimleri}"
+          EFFECTIVE_MOCK="${MOCK_API}"
+          EFFECTIVE_FCM="${ENABLE_FCM}"
+
+          if [ -z "$API_BASE_URL" ]; then
+            if [ "$FLAVOR" = "prod" ]; then
+              echo "::error::Production derlemesi icin API_BASE_URL secret/variable zorunludur."
+              exit 1
+            elif [ "$EFFECTIVE_MOCK" = "false" ]; then
+              echo "::warning::API_BASE_URL tanimli degil; test APK kirilmamasi icin ENABLE_MOCK_API=true moduna dusuluyor."
+              EFFECTIVE_MOCK="true"
+            fi
+          fi
+
+          HAS_GOOGLE_SERVICES="false"
+          if [ -n "$GOOGLE_SERVICES_B64" ]; then
+            mkdir -p "android/app/src/${FLAVOR}"
+            printf '%s' "$GOOGLE_SERVICES_B64" | base64 --decode > "android/app/src/${FLAVOR}/google-services.json"
+            chmod 600 "android/app/src/${FLAVOR}/google-services.json"
+            python3 -c "import json; json.load(open('android/app/src/${FLAVOR}/google-services.json', encoding='utf-8'))"
+            HAS_GOOGLE_SERVICES="true"
+          elif [ "$EFFECTIVE_FCM" = "true" ]; then
+            echo "::warning::ANDROID_GOOGLE_SERVICES_JSON_B64 tanimli degil; bu test APK icin ENABLE_FCM=false ayarlandi."
+            EFFECTIVE_FCM="false"
+          fi
+
+          cat > .env <<EOF
+          APP_ENV=${APP_ENV}
+          API_BASE_URL=${API_BASE_URL}
+          ENABLE_MOCK_API=${EFFECTIVE_MOCK}
+          API_TIMEOUT_MS=${API_TIMEOUT_MS}
+          ENABLE_FCM=${EFFECTIVE_FCM}
+          FCM_DEFAULT_CHANNEL_ID=${FCM_CHANNEL_ID}
+          FCM_DEFAULT_CHANNEL_NAME=${FCM_CHANNEL_NAME}
+          EOF
+          chmod 600 .env
+
+          {
+            echo "effective_mock=${EFFECTIVE_MOCK}"
+            echo "effective_fcm=${EFFECTIVE_FCM}"
+            echo "has_google_services=${HAS_GOOGLE_SERVICES}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Configure Android release signing (if secrets provided)
+        id: signing
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          FLAVOR: ${{ steps.config.outputs.flavor }}
+          BUILD_TYPE: ${{ steps.config.outputs.build_type }}
+        run: |
+          set -euo pipefail
+
+          HAS_SIGNING="false"
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 --decode > android/release-keystore.jks
+            chmod 600 android/release-keystore.jks
+            cat > android/key.properties <<EOF
+          storeFile=release-keystore.jks
+          storePassword=${KEYSTORE_PASSWORD}
+          keyAlias=${KEY_ALIAS}
+          keyPassword=${KEY_PASSWORD}
+          EOF
+            chmod 600 android/key.properties
+            HAS_SIGNING="true"
+          elif [ "$FLAVOR" = "prod" ] && [ "$BUILD_TYPE" = "release" ]; then
+            echo "::error::Production release APK icin ANDROID_KEYSTORE_B64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS ve ANDROID_KEY_PASSWORD secret'lari zorunludur."
+            exit 1
+          else
+            echo "::notice::Release keystore secret'lari tanimli degil; dahili test APK debug imzasi ile uretilecek."
+          fi
+
+          echo "has_signing=${HAS_SIGNING}" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Android APK
+        shell: bash
+        env:
+          FLAVOR: ${{ steps.config.outputs.flavor }}
+          APP_ENV: ${{ steps.config.outputs.app_env }}
+          BUILD_TYPE: ${{ steps.config.outputs.build_type }}
+          BUILD_NAME: ${{ steps.config.outputs.build_name }}
+          BUILD_NUMBER: ${{ steps.config.outputs.build_number }}
+          EFFECTIVE_MOCK: ${{ steps.env_setup.outputs.effective_mock }}
+          EFFECTIVE_FCM: ${{ steps.env_setup.outputs.effective_fcm }}
+          API_BASE_URL_SECRET: ${{ secrets.API_BASE_URL }}
+          API_BASE_URL_VAR: ${{ vars.API_BASE_URL }}
+          APK_FILENAME: ${{ steps.config.outputs.apk_filename }}
+        run: |
+          set -euo pipefail
+
+          API_BASE_URL="${API_BASE_URL_SECRET:-${API_BASE_URL_VAR:-}}"
+
+          DART_DEFINES=(
+            "--dart-define=APP_ENV=${APP_ENV}"
+            "--dart-define=ENABLE_MOCK_API=${EFFECTIVE_MOCK}"
+            "--dart-define=ENABLE_FCM=${EFFECTIVE_FCM}"
+          )
+          if [ -n "$API_BASE_URL" ]; then
+            DART_DEFINES+=("--dart-define=API_BASE_URL=${API_BASE_URL}")
+          fi
+
+          if [ "$FLAVOR" = "prod" ] && [ "$BUILD_TYPE" = "release" ]; then
+            export REQUIRE_RELEASE_SIGNING=true
+          fi
+
+          flutter build apk "--${BUILD_TYPE}" \
+            --flavor "${FLAVOR}" \
+            --build-name="${BUILD_NAME}" \
+            --build-number="${BUILD_NUMBER}" \
+            "${DART_DEFINES[@]}"
+
+          RAW_APK="build/app/outputs/flutter-apk/app-${FLAVOR}-${BUILD_TYPE}.apk"
+          if [ ! -f "$RAW_APK" ]; then
+            echo "::error::Beklenen APK cikti dosyasi bulunamadi: $RAW_APK"
+            exit 1
+          fi
+
+          mkdir -p dist
+          cp "$RAW_APK" "dist/${APK_FILENAME}"
+          (cd dist && sha256sum "${APK_FILENAME}" > SHA256SUMS.txt)
+
+      - name: Upload APK and checksum artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk-${{ steps.config.outputs.flavor }}-${{ steps.config.outputs.build_type }}-b${{ steps.config.outputs.build_number }}
+          path: |
+            dist/${{ steps.config.outputs.apk_filename }}
+            dist/SHA256SUMS.txt
+          retention-days: 14
+
+      - name: Distribute via Firebase App Distribution (optional)
+        if: ${{ secrets.FIREBASE_APP_ID != '' && secrets.FIREBASE_SERVICE_ACCOUNT_JSON != '' }}
+        shell: bash
+        env:
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          FIREBASE_SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          TESTER_GROUPS: ${{ vars.FIREBASE_TESTER_GROUPS }}
+          APK_FILENAME: ${{ steps.config.outputs.apk_filename }}
+          FLAVOR: ${{ steps.config.outputs.flavor }}
+          BUILD_NAME: ${{ steps.config.outputs.build_name }}
+          BUILD_NUMBER: ${{ steps.config.outputs.build_number }}
+          RELEASE_NOTES_INPUT: ${{ inputs.release_notes }}
+        run: |
+          set -euo pipefail
+
+          SA_FILE="${RUNNER_TEMP}/firebase-app-dist-sa.json"
+          printf '%s' "$FIREBASE_SA_JSON" > "$SA_FILE"
+          chmod 600 "$SA_FILE"
+          export GOOGLE_APPLICATION_CREDENTIALS="$SA_FILE"
+
+          GROUPS="${TESTER_GROUPS:-qa-testers}"
+          NOTES="${RELEASE_NOTES_INPUT:-YYÜ Teknoloji Mobil (${FLAVOR}) v${BUILD_NAME}+${BUILD_NUMBER} — Commit: ${GITHUB_SHA::7}}"
+
+          npx --yes firebase-tools appdistribution:distribute "dist/${APK_FILENAME}" \
+            --app "$FIREBASE_APP_ID" \
+            --groups "$GROUPS" \
+            --release-notes "$NOTES"
+
+      - name: Publish GitHub Pre-Release
+        if: ${{ steps.config.outputs.publish_prerelease == 'true' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.config.outputs.release_tag }}
+          FLAVOR: ${{ steps.config.outputs.flavor }}
+          BUILD_TYPE: ${{ steps.config.outputs.build_type }}
+          BUILD_NAME: ${{ steps.config.outputs.build_name }}
+          BUILD_NUMBER: ${{ steps.config.outputs.build_number }}
+          APK_FILENAME: ${{ steps.config.outputs.apk_filename }}
+          EFFECTIVE_MOCK: ${{ steps.env_setup.outputs.effective_mock }}
+          EFFECTIVE_FCM: ${{ steps.env_setup.outputs.effective_fcm }}
+          HAS_SIGNING: ${{ steps.signing.outputs.has_signing }}
+          RELEASE_NOTES_INPUT: ${{ inputs.release_notes }}
+        run: |
+          set -euo pipefail
+
+          NOTES_FILE="${RUNNER_TEMP}/release-notes.md"
+          cat > "$NOTES_FILE" <<EOF
+          ## YYÜ Teknoloji Mobil — Test APK (${FLAVOR})
+
+          - **Ortam / Flavor:** \`${FLAVOR}\`
+          - **Derleme Tipi:** \`${BUILD_TYPE}\`
+          - **Sürüm:** \`v${BUILD_NAME}+${BUILD_NUMBER}\`
+          - **Mock API:** \`${EFFECTIVE_MOCK}\`
+          - **FCM Aktif:** \`${EFFECTIVE_FCM}\`
+          - **Release Keystore İmzalı:** \`${HAS_SIGNING}\`
+          - **Commit:** \`${GITHUB_SHA}\`
+
+          ### SHA-256 Doğrulama
+          \`\`\`text
+          $(cat dist/SHA256SUMS.txt)
+          \`\`\`
+          EOF
+
+          if [ -n "$RELEASE_NOTES_INPUT" ]; then
+            printf '\n### Sürüm Notları\n%s\n' "$RELEASE_NOTES_INPUT" >> "$NOTES_FILE"
+          fi
+
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" \
+              "dist/${APK_FILENAME}" \
+              "dist/SHA256SUMS.txt" \
+              --clobber
+          else
+            gh release create "$RELEASE_TAG" \
+              "dist/${APK_FILENAME}" \
+              "dist/SHA256SUMS.txt" \
+              --prerelease \
+              --target "$GITHUB_SHA" \
+              --title "YYÜ Teknoloji Mobil (${FLAVOR}) v${BUILD_NAME}+${BUILD_NUMBER}" \
+              --notes-file "$NOTES_FILE"
+          fi
+
+      - name: Clean up sensitive temporary files
+        if: always()
+        shell: bash
+        run: |
+          rm -f .env \
+            android/app/google-services.json \
+            android/app/src/dev/google-services.json \
+            android/app/src/staging/google-services.json \
+            android/app/src/prod/google-services.json \
+            android/release-keystore.jks \
+            android/key.properties \
+            "${RUNNER_TEMP}/firebase-app-dist-sa.json" \
+            "${RUNNER_TEMP}/release-notes.md"

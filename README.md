@@ -50,19 +50,25 @@ flutter analyze
 flutter test
 ```
 
-### Ortam Değişkenleri (`.env` ve `--dart-define`)
-- Ortam yapılandırması `lib/core/config/env_config.dart` üzerinden `flutter_dotenv` (`.env`) ve derleme anı `--dart-define` parametreleriyle yönetilir (`--dart-define` değerleri `.env` değerlerini ezer).
+### Ortam Değişkenleri (`.env`, `--dart-define`) ve Android Flavors
+- Ortam yapılandırması `lib/core/config/env_config.dart` ve `lib/core/config/firebase_env_config.dart` üzerinden `flutter_dotenv` (`.env`) ve derleme anı `--dart-define` parametreleriyle yönetilir (`--dart-define` değerleri `.env` değerlerini ezer).
 - Kaynak kod içine hiçbir API adresi, anahtar veya Firebase yapılandırması sabitlenmez; yalnızca `.env.example` commit edilir.
-- Farklı bir ortamla çalıştırmak için:
+- Android tarafında üç `productFlavor` tanımlıdır: `dev` (`.dev`), `staging` (`.staging`) ve `prod` (`tr.edu.yyu.yyu_teknoloji_mobil`). Farklı bir ortamla çalıştırmak için:
 
 ```bash
-flutter run --dart-define=APP_ENV=staging --dart-define=API_BASE_URL=https://staging-api.ornek-alan-adi.edu.tr/api/v1 --dart-define=ENABLE_MOCK_API=false
+# Development (mock API, FCM kapalı)
+flutter run --flavor dev --dart-define=APP_ENV=dev --dart-define=ENABLE_MOCK_API=true --dart-define=ENABLE_FCM=false
+
+# Staging (gerçek API + FCM)
+flutter run --flavor staging --dart-define=APP_ENV=staging --dart-define=API_BASE_URL=https://staging-api.ornek-alan-adi.edu.tr/api/v1 --dart-define=ENABLE_MOCK_API=false --dart-define=ENABLE_FCM=true
 ```
 
-### CI/CD Pipeline (GitHub Actions)
+### CI/CD Pipeline ve Test APK Dağıtımı (GitHub Actions)
 - `.github/workflows/flutter-ci.yml` her `main` push'unda ve `main` hedefli Pull Request'te otomatik olarak çalışır:
-  1. **Güvenlik ve Şablon Kontrolü:** `.env`, `google-services.json`, `GoogleService-Info.plist`, `key.properties` ve imzalama anahtarlarının Git'te takip edilmediğini; `.env.example` içinde zorunlu anahtarların tanımlı olduğunu doğrular.
+  1. **Güvenlik ve Şablon Kontrolü:** `.env`, `google-services.json`, `GoogleService-Info.plist`, `firebase_options.dart`, `key.properties`, service account ve imzalama anahtarlarının Git'te takip edilmediğini; kaynak kodda gömülü gizli anahtar olmadığını ve `.env.example` içinde zorunlu anahtarların tanımlı olduğunu doğrular.
   2. **Analiz ve Test:** CI içinde `.env.example`'dan geçici `.env` üretir; `flutter pub get`, `flutter analyze` ve `flutter test --coverage` adımlarını çalıştırır.
-  3. **Android Debug Build:** `flutter build apk --debug` ile Android derleme ve `.env` asset paketlemesini doğrular.
+  3. **Android Dev Debug Build:** `flutter build apk --debug --flavor dev` ile Android flavor derlemesini ve `.env` asset paketlemesini doğrular.
+- `.github/workflows/android-test-apk.yml` manuel (`workflow_dispatch`) veya test/rc tag (`v*-test*`, `v*-rc*`, `staging-*`) ile çalışır; `dev`/`staging`/`prod` flavor'ları için SHA-256 doğrulamalı Test APK üretir, **GitHub Actions Artifact**, **GitHub Pre-Release** ve (secret'lar tanımlandığında) **Firebase App Distribution** üzerinden dağıtır.
+- Detaylı Firebase/FCM kurulumu, GitHub Environments/Secrets tablosu ve QA dağıtım rehberi için [`docs/FIREBASE-FCM-VE-APK-DAGITIM.md`](docs/FIREBASE-FCM-VE-APK-DAGITIM.md) dosyasına bakın.
 
 Detaylı güvenlik ve kodlama kuralları için [`.antigravityrules`](.antigravityrules), başlangıç rehberi için [`EKIP-BASLANGIC-REHBERI.txt`](EKIP-BASLANGIC-REHBERI.txt) ve proje tanımı için [`yyu-teknoloji-mobil.txt`](yyu-teknoloji-mobil.txt) dosyalarını inceleyin.

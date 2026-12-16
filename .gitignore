@@ -3,13 +3,21 @@
 .env.*
 !.env.example
 *.jks
+*.jks.*
 *.keystore
+*.keystore.*
 *.p8
 *.p12
 *.mobileprovision
 key.properties
+!key.properties.example
 GoogleService-Info.plist
 google-services.json
+firebase_options.dart
+firebase_app_id_file.json
+*firebase-adminsdk*.json
+*service-account*.json
+SHA256SUMS.txt
 
 # Paket yöneticileri ve bağımlılıklar
 node_modules/
