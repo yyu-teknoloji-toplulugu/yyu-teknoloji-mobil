@@ -65,6 +65,23 @@ void main() {
       expect(post.toJson(), json);
     });
 
+    test('contentType (BLOG, TECHNICAL_ARTICLE, NEWS) değerlerini parse/serialize eder', () {
+      for (final type in BlogContentType.values) {
+        final json = {
+          'id': 'post_ct',
+          'title': 'Başlık',
+          'slug': 'baslik',
+          'contentType': type.value,
+          'tags': <Map<String, dynamic>>[],
+        };
+
+        final post = BlogPostDto.fromJson(json);
+
+        expect(post.contentType, type);
+        expect(post.toJson(), json);
+      }
+    });
+
     test('explicit null alanları güvenli işler ve toJson çıktısından çıkarır', () {
       final json = {
         'id': 'post_1',

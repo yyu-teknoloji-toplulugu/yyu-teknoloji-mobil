@@ -114,6 +114,26 @@ class BlogTagDto {
   }
 }
 
+/// Blog içerik türü enum'ı.
+enum BlogContentType {
+  blog('BLOG'),
+  technicalArticle('TECHNICAL_ARTICLE'),
+  news('NEWS');
+
+  const BlogContentType(this.value);
+  final String value;
+
+  static BlogContentType? fromString(String? value) {
+    if (value == null) return null;
+    for (final type in BlogContentType.values) {
+      if (type.value == value.toUpperCase()) {
+        return type;
+      }
+    }
+    return null;
+  }
+}
+
 /// Blog yazısı DTO modeli.
 /// Liste ve detay yanıtlarını destekler (`contentMd`, `status`, `updatedAt` detayda bulunur).
 class BlogPostDto {
@@ -125,6 +145,7 @@ class BlogPostDto {
     this.coverImageUrl,
     this.readingTimeMinutes,
     this.publishedAt,
+    this.contentType,
     this.author,
     this.category,
     this.tags = const [],
@@ -140,6 +161,7 @@ class BlogPostDto {
   final String? coverImageUrl;
   final int? readingTimeMinutes;
   final DateTime? publishedAt;
+  final BlogContentType? contentType;
   final BlogAuthorDto? author;
   final BlogCategoryDto? category;
   final List<BlogTagDto> tags;
@@ -171,6 +193,8 @@ class BlogPostDto {
       coverImageUrl: json['coverImageUrl'] as String?,
       readingTimeMinutes: (json['readingTimeMinutes'] as num?)?.toInt(),
       publishedAt: JsonHelpers.parseDateTimeNullable(json['publishedAt']),
+      contentType:
+          BlogContentType.fromString(json['contentType'] as String?),
       author: authorMap != null ? BlogAuthorDto.fromJson(authorMap) : null,
       category:
           categoryMap != null ? BlogCategoryDto.fromJson(categoryMap) : null,
@@ -190,6 +214,7 @@ class BlogPostDto {
       if (coverImageUrl != null) 'coverImageUrl': coverImageUrl,
       if (readingTimeMinutes != null) 'readingTimeMinutes': readingTimeMinutes,
       if (publishedAt != null) 'publishedAt': publishedAt!.toIso8601String(),
+      if (contentType != null) 'contentType': contentType!.value,
       if (author != null) 'author': author!.toJson(),
       if (category != null) 'category': category!.toJson(),
       'tags': tags.map((t) => t.toJson()).toList(),

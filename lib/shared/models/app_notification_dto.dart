@@ -1,8 +1,6 @@
 import 'json_helpers.dart';
 
 /// Bildirim türü enum'ı.
-/// NOT: Backend Issue #12'de planlanan sözleşmeye dayanır; henüz kesinleşmiş
-/// backend API response sözleşmesi bulunmamaktadır.
 enum AppNotificationType {
   event('EVENT'),
   blog('BLOG'),
@@ -24,8 +22,6 @@ enum AppNotificationType {
 }
 
 /// Uygulama bildirimi DTO modeli.
-/// NOT: Bu model Backend Issue #12'de tanımlanan planlanan sözleşmeyi esas alır;
-/// henüz kesinleşmiş backend API sözleşmesine dayanmamaktadır.
 class AppNotificationDto {
   const AppNotificationDto({
     required this.id,
@@ -34,6 +30,7 @@ class AppNotificationDto {
     this.type,
     this.targetId,
     required this.isRead,
+    this.readAt,
     this.createdAt,
   });
 
@@ -43,6 +40,7 @@ class AppNotificationDto {
   final AppNotificationType? type;
   final String? targetId;
   final bool isRead;
+  final DateTime? readAt;
   final DateTime? createdAt;
 
   factory AppNotificationDto.fromJson(Map<String, dynamic> json) {
@@ -69,6 +67,7 @@ class AppNotificationDto {
         'isRead',
         context: 'AppNotificationDto',
       ),
+      readAt: JsonHelpers.parseDateTimeNullable(json['readAt']),
       createdAt: JsonHelpers.parseDateTimeNullable(json['createdAt']),
     );
   }
@@ -81,6 +80,7 @@ class AppNotificationDto {
       if (type != null) 'type': type!.value,
       if (targetId != null) 'targetId': targetId,
       'isRead': isRead,
+      if (readAt != null) 'readAt': readAt!.toIso8601String(),
       if (createdAt != null) 'createdAt': createdAt!.toIso8601String(),
     };
   }

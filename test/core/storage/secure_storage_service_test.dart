@@ -91,5 +91,14 @@ void main() {
       expect(await service.getRefreshToken(), isNull);
       expect(await service.hasTokens(), isFalse);
     });
+
+    test('eksik token durumunda hasTokens false döner', () async {
+      await service.saveAccessToken('only-access');
+      expect(await service.hasTokens(), isFalse);
+
+      await service.clearTokens();
+      await service.saveRefreshToken('only-refresh');
+      expect(await service.hasTokens(), isFalse);
+    });
   });
 }

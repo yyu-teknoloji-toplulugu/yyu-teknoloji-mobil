@@ -86,7 +86,8 @@ class AuthInterceptor extends Interceptor {
     // ikinci kez refresh tetiklemez.
     if (_isPublicPath(requestOptions.path) ||
         requestOptions.extra[_retryExtraKey] == true) {
-      if (requestOptions.path.endsWith('/auth/refresh')) {
+      if (requestOptions.path.endsWith('/auth/refresh') ||
+          requestOptions.extra[_retryExtraKey] == true) {
         await _handleRefreshFailure();
       }
       handler.next(err);

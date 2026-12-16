@@ -258,4 +258,74 @@ void main() {
     expect(unauthorizedCalled, isTrue);
     expect(await storageService.hasTokens(), isFalse);
   });
+
+  test('login 401 dönerse mevcut oturumu silmez ve refresh tetiklemez',
+      () async {
+    var refreshCallCount = 0;
+
+    refreshDio.httpClientAdapter = _FakeHttpAdapter((options) async {
+      refreshCallCount++;
+      return ResponseBody.fromString('{}', 200);
+    });
+
+    dio.httpClientAdapter = _FakeHttpAdapter((options) async {
+      return ResponseBody.fromString('{"message":"Invalid credentials"}', 401);
+    });
+
+    dio.interceptors.add(
+      AuthInterceptor(
+        dio: dio,
+        refreshDio: refreshDio,
+        storageService: storageService,
+        onUnauthorized: () => unauthorizedCalled = true,
+      ),
+    );
+
+    await expectLater(
+      dio.post<dynamic>('/auth/login', data: {'email': 'a@b.c'}),
+      throwsA(isA<DioException>()),
+    );
+
+    expect(refreshCallCount, 0);
+    expect(unauthorizedCalled, isFalse);
+    expect(await storageService.hasTokens(), isTrue);
+  });
+
+  test('retry sonrası tekrar 401 gelirse sonsuz döngüye girmeden oturumu kapatır',
+      () async {
+    var refreshCallCount = 0;
+
+    refreshDio.httpClientAdapter = _FakeHttpAdapter((options) async {
+      refreshCallCount++;
+      return ResponseBody.fromString(
+        '{"data":{"accessToken":"new-access","refreshToken":"new-refresh"}}',
+        200,
+        headers: {
+          Headers.contentTypeHeader: ['application/json'],
+        },
+      );
+    });
+
+    dio.httpClientAdapter = _FakeHttpAdapter((options) async {
+      return ResponseBody.fromString('{"message":"Still unauthorized"}', 401);
+    });
+
+    dio.interceptors.add(
+      AuthInterceptor(
+        dio: dio,
+        refreshDio: refreshDio,
+        storageService: storageService,
+        onUnauthorized: () => unauthorizedCalled = true,
+      ),
+    );
+
+    await expectLater(
+      dio.get<dynamic>('/auth/me'),
+      throwsA(isA<DioException>()),
+    );
+
+    expect(refreshCallCount, 1);
+    expect(unauthorizedCalled, isTrue);
+    expect(await storageService.hasTokens(), isFalse);
+  });
 }

@@ -9,11 +9,11 @@
       "coverImageUrl": "https://example.com/blog-dart3.jpg",
       "readingTimeMinutes": 4,
       "publishedAt": "2026-04-01T12:00:00.000Z",
+      "contentType": "TECHNICAL_ARTICLE",
       "author": {
         "id": "usr_mock_2",
         "fullName": "Zeynep Kaya",
-        "avatarUrl": "https://example.com/zeynep.png",
-        "department": "Yazılım Mühendisliği"
+        "avatarUrl": "https://example.com/zeynep.png"
       },
       "category": {
         "id": "cat_1",
@@ -26,10 +26,33 @@
           "name": "Flutter",
           "slug": "flutter"
         }
-      ],
-      "contentMd": "# Dart 3\n\nPattern matching ve sealed class desteği.",
-      "status": "PUBLISHED",
-      "updatedAt": "2026-04-02T10:00:00.000Z"
+      ]
+    },
+    {
+      "id": "post_mock_2",
+      "title": "Topluluk Bahar Etkinlikleri Duyuruldu",
+      "slug": "topluluk-bahar-etkinlikleri-duyuruldu",
+      "excerpt": "Yeni dönem atölye ve seminer takvimi.",
+      "coverImageUrl": "https://example.com/news-spring.jpg",
+      "readingTimeMinutes": 2,
+      "publishedAt": "2026-04-03T09:00:00.000Z",
+      "contentType": "NEWS",
+      "author": {
+        "id": "usr_mock_3",
+        "fullName": "Mehmet Demir"
+      },
+      "category": {
+        "id": "cat_2",
+        "name": "Haberler",
+        "slug": "haberler"
+      },
+      "tags": []
     }
-  ]
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 20,
+    "total": 2,
+    "totalPages": 1
+  }
 }

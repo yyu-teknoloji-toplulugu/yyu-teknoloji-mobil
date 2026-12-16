@@ -8,7 +8,25 @@
       "type": "EVENT",
       "targetId": "550e8400-e29b-41d4-a716-446655440000",
       "isRead": false,
+      "readAt": null,
       "createdAt": "2026-05-01T10:00:00.000Z"
+    },
+    {
+      "id": "notif_mock_2",
+      "title": "Yeni Teknik Makale",
+      "body": "Dart 3 ile Gelen Yenilikler yazısı yayınlandı.",
+      "type": "BLOG",
+      "targetId": "post_mock_1",
+      "isRead": true,
+      "readAt": "2026-05-01T12:30:00.000Z",
+      "createdAt": "2026-05-01T09:00:00.000Z"
     }
-  ]
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 20,
+    "total": 2,
+    "totalPages": 1,
+    "unreadCount": 1
+  }
 }

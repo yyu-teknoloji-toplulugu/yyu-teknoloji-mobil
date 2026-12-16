@@ -87,14 +87,16 @@ void main() {
             'body': 'İçerik',
             'type': type.value,
             'targetId': 'target_1',
-            'isRead': false,
+            'isRead': true,
+            'readAt': '2026-05-01T11:00:00.000Z',
             'createdAt': '2026-05-01T10:00:00.000Z',
           };
 
           final notification = AppNotificationDto.fromJson(json);
 
           expect(notification.type, type);
-          expect(notification.isRead, isFalse);
+          expect(notification.isRead, isTrue);
+          expect(notification.readAt, DateTime.utc(2026, 5, 1, 11, 0));
           expect(notification.toJson(), json);
         }
       },

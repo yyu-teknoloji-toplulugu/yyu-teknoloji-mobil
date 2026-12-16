@@ -6,13 +6,12 @@
       "title": "Flutter ile Mobil Uygulama Geliştirme",
       "slug": "flutter-ile-mobil-uygulama-gelistirme",
       "summary": "Sıfırdan Flutter ve Riverpod eğitimi.",
-      "description": "Etkinlik kapsamında temel Flutter widget'ları ve Riverpod mimarisi işlenecektir.",
       "location": "Mühendislik Fakültesi B101",
       "coverImageUrl": "https://example.com/flutter-event.jpg",
       "startsAt": "2026-05-10T14:00:00.000Z",
       "endsAt": "2026-05-10T17:00:00.000Z",
       "capacity": 60,
-      "status": "PUBLISHED",
+      "status": "UPCOMING",
       "committee": {
         "id": "com_1",
         "name": "Mobil Geliştirme Komitesi",
@@ -22,5 +21,11 @@
         "registrations": 34
       }
     }
-  ]
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 20,
+    "total": 1,
+    "totalPages": 1
+  }
 }

@@ -11,6 +11,7 @@ import '../../shared/models/blog_post_dto.dart';
 import '../../shared/models/event_dto.dart';
 import '../../shared/models/event_registration_dto.dart';
 import '../../shared/models/json_helpers.dart';
+import '../../shared/models/paginated_response_dto.dart';
 import '../../shared/models/user_dto.dart';
 import '../config/env_config.dart';
 
@@ -28,6 +29,18 @@ class MockRepository {
       return decoded['data'];
     }
     return decoded;
+  }
+
+  Future<PaginatedResponseDto<T>> _loadPaginated<T>(
+    String assetPath,
+    T Function(Map<String, dynamic> json) itemFromJson,
+  ) async {
+    final raw = await _bundle.loadString(assetPath);
+    final decoded = JsonHelpers.asMapNullable(jsonDecode(raw));
+    if (decoded == null) {
+      throw FormatException('Mock $assetPath geçersiz.');
+    }
+    return PaginatedResponseDto.fromJson(decoded, itemFromJson);
   }
 
   Future<AuthTokensDto> login() async {
@@ -53,6 +66,10 @@ class MockRepository {
     return JsonHelpers.parseList(data, EventDto.fromJson);
   }
 
+  Future<PaginatedResponseDto<EventDto>> getEventsPaginated() {
+    return _loadPaginated('assets/mock/events.json', EventDto.fromJson);
+  }
+
   Future<List<EventRegistrationDto>> getMyRegistrations() async {
     final data =
         await _loadEnvelopeData('assets/mock/event_registrations.json');
@@ -64,14 +81,32 @@ class MockRepository {
     return JsonHelpers.parseList(data, BlogPostDto.fromJson);
   }
 
+  Future<PaginatedResponseDto<BlogPostDto>> getBlogPostsPaginated() {
+    return _loadPaginated('assets/mock/blog_posts.json', BlogPostDto.fromJson);
+  }
+
   Future<List<AnnouncementDto>> getAnnouncements() async {
     final data = await _loadEnvelopeData('assets/mock/announcements.json');
     return JsonHelpers.parseList(data, AnnouncementDto.fromJson);
   }
 
+  Future<PaginatedResponseDto<AnnouncementDto>> getAnnouncementsPaginated() {
+    return _loadPaginated(
+      'assets/mock/announcements.json',
+      AnnouncementDto.fromJson,
+    );
+  }
+
   Future<List<AppNotificationDto>> getNotifications() async {
     final data = await _loadEnvelopeData('assets/mock/notifications.json');
     return JsonHelpers.parseList(data, AppNotificationDto.fromJson);
+  }
+
+  Future<PaginatedResponseDto<AppNotificationDto>> getNotificationsPaginated() {
+    return _loadPaginated(
+      'assets/mock/notifications.json',
+      AppNotificationDto.fromJson,
+    );
   }
 }
 
