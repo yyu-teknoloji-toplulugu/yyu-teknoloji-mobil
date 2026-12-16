@@ -6,6 +6,7 @@ import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/onboarding_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
+import '../../features/notifications/presentation/screens/notifications_screen.dart';
 import '../../features/profile/presentation/screens/member_qr_card_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../shared/widgets/app_scaffold.dart';
@@ -94,8 +95,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // Bildirimler (ayrı route)
       GoRoute(
         path: RouteNames.notifications,
-        builder: (context, state) =>
-            const _PlaceholderScreen(title: 'Bildirimler'),
+        builder: (context, state) => const NotificationsScreen(),
       ),
 
       // Tam ekran Dijital QR Üye Kimlik Kartı (alt navigasyon gizlenir)
