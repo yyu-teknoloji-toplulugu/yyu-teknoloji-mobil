@@ -6,6 +6,8 @@ import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/onboarding_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
+import '../../features/profile/presentation/screens/member_qr_card_screen.dart';
+import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../shared/widgets/app_scaffold.dart';
 import '../session/session_notifier.dart';
 import 'route_names.dart';
@@ -96,6 +98,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             const _PlaceholderScreen(title: 'Bildirimler'),
       ),
 
+      // Tam ekran Dijital QR Üye Kimlik Kartı (alt navigasyon gizlenir)
+      GoRoute(
+        path: ProfileScreen.qrCardRoutePath,
+        builder: (context, state) => const MemberQrCardScreen(),
+      ),
+
       // 4 sekmeli Bottom Navigation ShellRoute
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
@@ -135,8 +143,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: RouteNames.profile,
-                builder: (context, state) =>
-                    const _PlaceholderScreen(title: 'Profil'),
+                builder: (context, state) => const ProfileScreen(),
               ),
             ],
           ),
