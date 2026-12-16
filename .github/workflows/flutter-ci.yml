@@ -26,16 +26,23 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Verify secret files are excluded and .env.example is valid
+      - name: Verify secret files, source patterns, and .env.example
         shell: bash
         run: |
           set -euo pipefail
 
           # Ensure sensitive environment, Firebase, and signing files are never committed
-          FORBIDDEN_FILES=$(git ls-files | grep -E '(^|/)\.env($|[^.])|(^|/)\.env\..+|(^|/)google-services\.json$|(^|/)GoogleService-Info\.plist$|(^|/)key\.properties$|\.(jks|keystore|p8|p12|mobileprovision)$' | grep -vE '(^|/)\.env\.example$' || true)
+          FORBIDDEN_FILES=$(git ls-files | grep -E '(^|/)\.env($|[^.])|(^|/)\.env\..+|(^|/)google-services\.json$|(^|/)GoogleService-Info\.plist$|(^|/)firebase_options\.dart$|(^|/)firebase_app_id_file\.json$|firebase-adminsdk.*\.json$|service-account.*\.json$|(^|/)key\.properties$|\.(jks|keystore)(\.|$)|\.(p8|p12|mobileprovision)$' | grep -vE '(^|/)\.env\.example$' || true)
           if [ -n "$FORBIDDEN_FILES" ]; then
             echo "::error::Yasakli gizli dosya(lar) Git reposunda takip ediliyor:"
             echo "$FORBIDDEN_FILES"
+            exit 1
+          fi
+
+          # Guard against hardcoded Firebase API keys or PEM private keys in source
+          LEAKED_SECRETS=$(git grep -nE 'AIza[0-9A-Za-z_-]{35}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----' -- lib/ android/ ios/ test/ || true)
+          if [ -n "$LEAKED_SECRETS" ]; then
+            echo "::error::Kaynak kod icinde gomulu gizli anahtar deseni tespit edildi!"
             exit 1
           fi
 
@@ -45,7 +52,7 @@ jobs:
             exit 1
           fi
 
-          for key in APP_ENV API_BASE_URL ENABLE_MOCK_API API_TIMEOUT_MS; do
+          for key in APP_ENV API_BASE_URL ENABLE_MOCK_API API_TIMEOUT_MS ENABLE_FCM FCM_DEFAULT_CHANNEL_ID FCM_DEFAULT_CHANNEL_NAME; do
             if ! grep -qE "^${key}=" .env.example; then
               echo "::error::.env.example icinde zorunlu anahtar eksik: ${key}"
               exit 1
@@ -84,7 +91,7 @@ jobs:
           retention-days: 7
 
   build_android_debug:
-    name: Android Debug APK Build
+    name: Android Dev Debug APK Build
     needs: analyze_and_test
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -113,12 +120,17 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Build Android debug APK
-        run: flutter build apk --debug
+      - name: Build Android dev debug APK
+        run: |
+          flutter build apk --debug \
+            --flavor dev \
+            --dart-define=APP_ENV=dev \
+            --dart-define=ENABLE_MOCK_API=true \
+            --dart-define=ENABLE_FCM=false
 
-      - name: Upload debug APK artifact
+      - name: Upload dev debug APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: app-dev-debug-apk
+          path: build/app/outputs/flutter-apk/app-dev-debug.apk
           retention-days: 7
