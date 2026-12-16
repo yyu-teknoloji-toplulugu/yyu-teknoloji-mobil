@@ -1,13 +1,42 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:yyu_teknoloji_mobil/app.dart';
 import 'package:yyu_teknoloji_mobil/core/session/session_notifier.dart';
+import 'package:yyu_teknoloji_mobil/features/events/data/events_repository.dart';
+import 'package:yyu_teknoloji_mobil/features/events/domain/event_models.dart';
+import 'package:yyu_teknoloji_mobil/features/home/data/home_repository.dart';
+import 'package:yyu_teknoloji_mobil/shared/models/event_dto.dart';
+import 'package:yyu_teknoloji_mobil/shared/models/event_registration_dto.dart';
 
 class _AuthenticatedSessionNotifier extends SessionNotifier {
   @override
   SessionStatus build() => SessionStatus.authenticated;
+}
+
+class _TestHomeRepository implements HomeRepository {
+  @override
+  Future<HomeFeedData> fetchHomeFeed() async {
+    return const HomeFeedData(
+      announcements: [],
+      upcomingEvents: [],
+      unreadNotifications: 1,
+    );
+  }
+}
+
+class _TestEventsRepository implements EventsRepository {
+  @override
+  Future<List<EventWithRegistration>> fetchEvents() async => const [];
+
+  @override
+  Future<EventDto> fetchEventDetail(String eventId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<EventRegistrationDto> registerForEvent(String eventId) =>
+      throw UnimplementedError();
 }
 
 void main() {
@@ -28,6 +57,8 @@ API_TIMEOUT_MS=15000
       ProviderScope(
         overrides: [
           sessionProvider.overrideWith(_AuthenticatedSessionNotifier.new),
+          homeRepositoryProvider.overrideWithValue(_TestHomeRepository()),
+          eventsRepositoryProvider.overrideWithValue(_TestEventsRepository()),
         ],
         child: const YyuTeknolojiApp(),
       ),
@@ -60,6 +91,8 @@ API_TIMEOUT_MS=15000
       ProviderScope(
         overrides: [
           sessionProvider.overrideWith(_AuthenticatedSessionNotifier.new),
+          homeRepositoryProvider.overrideWithValue(_TestHomeRepository()),
+          eventsRepositoryProvider.overrideWithValue(_TestEventsRepository()),
         ],
         child: const YyuTeknolojiApp(),
       ),
