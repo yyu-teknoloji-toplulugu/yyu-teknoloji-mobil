@@ -6,6 +6,9 @@ import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/onboarding_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
+import '../../features/events/presentation/screens/event_detail_screen.dart';
+import '../../features/events/presentation/screens/events_screen.dart';
+import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/profile/presentation/screens/member_qr_card_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../shared/widgets/app_scaffold.dart';
@@ -17,25 +20,15 @@ import 'route_names.dart';
 class _PlaceholderScreen extends StatelessWidget {
   const _PlaceholderScreen({
     required this.title,
-    this.showNotificationsAction = false,
   });
 
   final String title;
-  final bool showNotificationsAction;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text(title),
-        actions: [
-          if (showNotificationsAction)
-            IconButton(
-              icon: const Icon(Icons.notifications_outlined),
-              tooltip: 'Bildirimler',
-              onPressed: () => context.push(RouteNames.notifications),
-            ),
-        ],
       ),
       body: Center(
         child: Text(title, style: Theme.of(context).textTheme.titleMedium),
@@ -104,6 +97,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const MemberQrCardScreen(),
       ),
 
+      // Etkinlik Detay (alt navigasyon gizlenir)
+      GoRoute(
+        path: '${RouteNames.events}/:id',
+        builder: (context, state) => EventDetailScreen(
+          eventId: state.pathParameters['id']!,
+        ),
+      ),
+
       // 4 sekmeli Bottom Navigation ShellRoute
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
@@ -114,10 +115,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: RouteNames.home,
-                builder: (context, state) => const _PlaceholderScreen(
-                  title: 'Ana Akış',
-                  showNotificationsAction: true,
-                ),
+                builder: (context, state) => const HomeScreen(),
               ),
             ],
           ),
@@ -125,8 +123,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: RouteNames.events,
-                builder: (context, state) =>
-                    const _PlaceholderScreen(title: 'Etkinlikler'),
+                builder: (context, state) => const EventsScreen(),
               ),
             ],
           ),

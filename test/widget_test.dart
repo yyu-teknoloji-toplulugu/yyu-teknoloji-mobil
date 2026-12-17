@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yyu_teknoloji_mobil/app.dart';
 import 'package:yyu_teknoloji_mobil/core/session/session_notifier.dart';
+import 'package:yyu_teknoloji_mobil/features/home/domain/home_feed.dart';
+import 'package:yyu_teknoloji_mobil/features/home/presentation/providers/home_controller.dart';
 
 class _AuthenticatedSessionNotifier extends SessionNotifier {
   @override
@@ -28,6 +30,13 @@ API_TIMEOUT_MS=15000
       ProviderScope(
         overrides: [
           sessionProvider.overrideWith(_AuthenticatedSessionNotifier.new),
+          homeFeedProvider.overrideWith(
+            (ref) async => const HomeFeed(
+              upcomingEvents: [],
+              announcements: [],
+              featuredPosts: [],
+            ),
+          ),
         ],
         child: const YyuTeknolojiApp(),
       ),
@@ -60,6 +69,13 @@ API_TIMEOUT_MS=15000
       ProviderScope(
         overrides: [
           sessionProvider.overrideWith(_AuthenticatedSessionNotifier.new),
+          homeFeedProvider.overrideWith(
+            (ref) async => const HomeFeed(
+              upcomingEvents: [],
+              announcements: [],
+              featuredPosts: [],
+            ),
+          ),
         ],
         child: const YyuTeknolojiApp(),
       ),
