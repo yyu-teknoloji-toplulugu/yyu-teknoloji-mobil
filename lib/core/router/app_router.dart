@@ -6,6 +6,8 @@ import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/onboarding_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
+import '../../features/blog/presentation/screens/blog_detail_screen.dart';
+import '../../features/blog/presentation/screens/blog_screen.dart';
 import '../../features/profile/presentation/screens/member_qr_card_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../shared/widgets/app_scaffold.dart';
@@ -104,6 +106,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const MemberQrCardScreen(),
       ),
 
+      // Blog / Makale Detay (alt navigasyon gizlenir)
+      GoRoute(
+        path: '${RouteNames.blog}/:slug',
+        builder: (context, state) => BlogDetailScreen(
+          slug: state.pathParameters['slug']!,
+        ),
+      ),
+
       // 4 sekmeli Bottom Navigation ShellRoute
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
@@ -134,8 +144,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: RouteNames.blog,
-                builder: (context, state) =>
-                    const _PlaceholderScreen(title: 'Blog/Haberler'),
+                builder: (context, state) => const BlogScreen(),
               ),
             ],
           ),
