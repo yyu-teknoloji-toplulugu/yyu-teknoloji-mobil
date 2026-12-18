@@ -8,43 +8,15 @@ import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/blog/presentation/screens/blog_detail_screen.dart';
 import '../../features/blog/presentation/screens/blog_screen.dart';
+import '../../features/events/presentation/screens/event_detail_screen.dart';
+import '../../features/events/presentation/screens/events_screen.dart';
+import '../../features/home/presentation/screens/home_screen.dart';
+import '../../features/notifications/presentation/screens/notifications_screen.dart';
 import '../../features/profile/presentation/screens/member_qr_card_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../shared/widgets/app_scaffold.dart';
 import '../session/session_notifier.dart';
 import 'route_names.dart';
-
-/// Placeholder ekranlar için hafif iskelet widget'ı.
-/// Gerçek modül ekranları ilgili ekip üyeleri tarafından geliştirilecektir.
-class _PlaceholderScreen extends StatelessWidget {
-  const _PlaceholderScreen({
-    required this.title,
-    this.showNotificationsAction = false,
-  });
-
-  final String title;
-  final bool showNotificationsAction;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-        actions: [
-          if (showNotificationsAction)
-            IconButton(
-              icon: const Icon(Icons.notifications_outlined),
-              tooltip: 'Bildirimler',
-              onPressed: () => context.push(RouteNames.notifications),
-            ),
-        ],
-      ),
-      body: Center(
-        child: Text(title, style: Theme.of(context).textTheme.titleMedium),
-      ),
-    );
-  }
-}
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final refreshListenable = SessionRouterRefreshListenable(ref);
@@ -96,8 +68,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // Bildirimler (ayrı route)
       GoRoute(
         path: RouteNames.notifications,
-        builder: (context, state) =>
-            const _PlaceholderScreen(title: 'Bildirimler'),
+        builder: (context, state) => const NotificationsScreen(),
       ),
 
       // Tam ekran Dijital QR Üye Kimlik Kartı (alt navigasyon gizlenir)
@@ -114,6 +85,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
 
+      // Etkinlik Detay (alt navigasyon gizlenir)
+      GoRoute(
+        path: '${RouteNames.events}/:id',
+        builder: (context, state) => EventDetailScreen(
+          eventId: state.pathParameters['id']!,
+        ),
+      ),
+
       // 4 sekmeli Bottom Navigation ShellRoute
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
@@ -124,10 +103,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: RouteNames.home,
-                builder: (context, state) => const _PlaceholderScreen(
-                  title: 'Ana Akış',
-                  showNotificationsAction: true,
-                ),
+                builder: (context, state) => const HomeScreen(),
               ),
             ],
           ),
@@ -135,8 +111,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: RouteNames.events,
-                builder: (context, state) =>
-                    const _PlaceholderScreen(title: 'Etkinlikler'),
+                builder: (context, state) => const EventsScreen(),
               ),
             ],
           ),
