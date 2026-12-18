@@ -6,6 +6,8 @@ import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/onboarding_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
+import '../../features/blog/presentation/screens/blog_detail_screen.dart';
+import '../../features/blog/presentation/screens/blog_screen.dart';
 import '../../features/events/presentation/screens/event_detail_screen.dart';
 import '../../features/events/presentation/screens/events_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
@@ -15,28 +17,6 @@ import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../shared/widgets/app_scaffold.dart';
 import '../session/session_notifier.dart';
 import 'route_names.dart';
-
-/// Placeholder ekranlar için hafif iskelet widget'ı.
-/// Gerçek modül ekranları ilgili ekip üyeleri tarafından geliştirilecektir.
-class _PlaceholderScreen extends StatelessWidget {
-  const _PlaceholderScreen({
-    required this.title,
-  });
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-      ),
-      body: Center(
-        child: Text(title, style: Theme.of(context).textTheme.titleMedium),
-      ),
-    );
-  }
-}
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final refreshListenable = SessionRouterRefreshListenable(ref);
@@ -97,6 +77,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const MemberQrCardScreen(),
       ),
 
+      // Blog / Makale Detay (alt navigasyon gizlenir)
+      GoRoute(
+        path: '${RouteNames.blog}/:slug',
+        builder: (context, state) => BlogDetailScreen(
+          slug: state.pathParameters['slug']!,
+        ),
+      ),
+
       // Etkinlik Detay (alt navigasyon gizlenir)
       GoRoute(
         path: '${RouteNames.events}/:id',
@@ -131,8 +119,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: RouteNames.blog,
-                builder: (context, state) =>
-                    const _PlaceholderScreen(title: 'Blog/Haberler'),
+                builder: (context, state) => const BlogScreen(),
               ),
             ],
           ),
